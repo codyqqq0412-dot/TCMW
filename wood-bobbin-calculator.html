@@ -311,8 +311,30 @@ label{cursor:pointer}
 <div class="verdict" id="frevVerdict">✅ 裝得下 62.2% — Muat</div>
 <p class="note">最小圓盤直徑已含 D 安全邊距；若現有 A 小於此值，請換更大的軸或分軸裝。<br>Diameter piringan minimum sudah termasuk margin aman D; jika A lebih kecil, pakai bobin lebih besar atau bagi ke beberapa bobin.</p></div></section>
 
+
+<section id="adminBox" class="card" style="display:none;border:2px solid #7d4fc9;margin-top:18px">
+<h2>🔐 管理員設定 <span class="id">Pengaturan Admin</span></h2>
+<p class="note">此區塊僅管理員登入後可見，一般員工不會看到。<br>Bagian ini hanya terlihat setelah login sebagai admin.</p>
+<label>修改一般員工登入密碼<span>Ubah password login karyawan</span></label>
+<input type="text" id="newEmployeePass" placeholder="輸入新密碼 · Password baru">
+<button id="updateEmployeePassBtn" style="width:100%;height:54px;border:0;border-radius:14px;background:#7d4fc9;color:#fff;font:inherit;font-weight:700;margin:10px 0">更新員工密碼 · Perbarui Password Karyawan</button>
+<p id="passUpdateMsg" style="display:none;color:#248a3d;font-weight:700">✅ 員工密碼已更新（此裝置）· Password karyawan diperbarui (perangkat ini)</p>
+<div class="row">
+<div><label>絞線排線填充係數<span>Faktor pengisian kawat pilin</span></label><input id="coefPackS" type="number" step="0.01"></div>
+<div><label>扁線排線填充係數<span>Faktor pengisian kawat pipih</span></label><input id="coefPackF" type="number" step="0.01"></div>
+</div>
+<div class="row">
+<div><label>銅密度<span>Massa jenis tembaga (g/cm³)</span></label><input id="coefCuDensity" type="number" step="0.01"></div>
+<div><label>扁線銅係數 Cu<span>Konstanta Cu kawat pipih</span></label><input id="coefConstCu" type="number" step="0.0001"></div>
+</div>
+<label>扁線鋁係數 Al<span>Konstanta Al kawat pipih</span></label>
+<input id="coefConstAl" type="number" step="0.000001">
+<button id="saveCoefBtn" style="width:100%;height:54px;border:0;border-radius:14px;background:#0071e3;color:#fff;font:inherit;font-weight:700;margin-top:12px">儲存係數 · Simpan Konstanta</button>
+<p id="coefMsg" style="display:none;color:#248a3d;font-weight:700">✅ 係數已儲存並重新計算 · Konstanta disimpan</p>
+</section>
 <footer class="note">估計工具，不取代實測與秤重。排線間隙以填充係數估計；絞線圓線在軸上不會 100% 密實。<br>Alat estimasi, bukan pengganti pengukuran &amp; penimbangan.</footer>
 </main></div><script>
+window.COEF={packS:0.78,packF:0.85,cuDensity:8.9,constCu:0.0086,constAl:0.002622};try{Object.assign(window.COEF,JSON.parse(localStorage.getItem('tcmw_coef')||'{}'));}catch(e){}
 const PRESETS=[[35,7.6],[50,9.2],[60,10.9],[70,10.9],[95,14.0],[120,14.2],[177,19.8],[253,23.6],[315,26.5]];
 const $=id=>document.getElementById(id), num=id=>parseFloat($(id).value)||0, fmt=(n,d=1)=>isFinite(n)?n.toLocaleString('zh-Hant',{maximumFractionDigits:d,minimumFractionDigits:d}):'–';
 // sSize options hardcoded in HTML for preview without JS
@@ -331,9 +353,9 @@ function calc(){
  let area=num('sArea'),bare=num('sBare'),sheets=num('sSheets'),eff=num('sEff'),len=num('sLen');
  let od=bare+2*sheets*eff;
  // paper kg/m auto estimate if user hasn't diverged much: calibrated approx from Excel medians
- let cuKgM=area*8.9/1000, paperKgM=num('sPaperKg'), wt=(cuKgM+paperKgM)*len;
+ let cuKgM=area*window.COEF.cuDensity/1000, paperKgM=num('sPaperKg'), wt=(cuKgM+paperKgM)*len;
  let wireVol=Math.PI/4*od*od*len*1000/1e6; // liters, solid cylinder
- let PACK=0.78; // round-wire winding packing factor assumption
+ let PACK=window.COEF.packS; // round-wire winding packing factor assumption
  let needVol=wireVol/PACK, cap=bobbinVol(), pct=cap?needVol/cap*100:0;
  let maxLen=od?cap*PACK/(Math.PI/4*od*od*1000/1e6):0, maxWt=maxLen*(cuKgM+paperKgM);
  $('rOD').innerHTML=fmt(od,2)+' <span class=unit>mm</span>';$('rWt').innerHTML=fmt(wt)+' <span class=unit>kg</span>';
@@ -353,18 +375,18 @@ function calc(){
  $('revEquiv').textContent=revMode=='kg'?fmt(tgtLen,0)+' m':fmt(tgtKg,0)+' kg';
  verdict(tgtPct,'revVerdict');
  // flat, original logic
- let k=parseFloat($('fMat').value),ft=num('fT'),fl=num('fL'),add=2*num('fPaper'),fwt=num('fWt');
+ let k=parseFloat($('fMat').value)==0.0086?window.COEF.constCu:window.COEF.constAl,ft=num('fT'),fl=num('fL'),add=2*num('fPaper'),fwt=num('fWt');
  let fD=num('fbFlange')-2*num('fbMargin'),fB=num('fbBarrel'),fW=num('fbWidth');
  let fcap=Math.max(0,Math.PI/4*(fD*fD-fB*fB)*fW/1e6);
- let flen=(ft&&fl&&k)?fwt/(ft*fl*k):0, fvol=(ft+add)*(fl+add)*flen*1000/1e6, fpct=fcap?fvol/0.85/fcap*100:0;
+ let flen=(ft&&fl&&k)?fwt/(ft*fl*k):0, fvol=(ft+add)*(fl+add)*flen*1000/1e6, fpct=fcap?fvol/window.COEF.packF/fcap*100:0;
  let fArea=(ft+add)*(fl+add), fKgM=ft*fl*k;
- let fMaxLen=fArea?fcap*0.85/(fArea*1000/1e6):0, fMaxWt=fMaxLen*fKgM;
+ let fMaxLen=fArea?fcap*window.COEF.packF/(fArea*1000/1e6):0, fMaxWt=fMaxLen*fKgM;
  $('frSize').textContent=fmt(ft+add,2)+' × '+fmt(fl+add,2)+' mm';$('frLen').textContent=fmt(flen,0)+' m';
  $('frWt').textContent=fmt(fwt)+' kg';
  $('frVol').innerHTML=volFmt(fvol);$('frPct').textContent=fmt(fpct)+'%';ring(fpct,'frRing','frBar');verdict(fpct,'frVerdict');
  $('frCap').innerHTML=volFmt(fcap);$('frMax').innerHTML=fmt(fMaxLen,0)+' <span class=unit>m / '+fmt(fMaxWt,0)+' kg</span>';
  let ftgt=num('frevTarget'), ftgtLen=frevMode=='kg'?(fKgM?ftgt/fKgM:0):ftgt, ftgtKg=ftgtLen*fKgM;
- let ftgtNeed=fArea*ftgtLen*1000/1e6/0.85, ftgtPct=fcap?ftgtNeed/fcap*100:0;
+ let ftgtNeed=fArea*ftgtLen*1000/1e6/window.COEF.packF, ftgtPct=fcap?ftgtNeed/fcap*100:0;
  let fMinA=(fW&&ftgtNeed)?Math.sqrt(fB*fB+4*ftgtNeed*1e6/(Math.PI*fW))+2*num('fbMargin'):0;
  $('frevMaxM').innerHTML=fmt(fMaxLen,0)+' <span class=unit>m</span>';$('frevMaxKg').innerHTML=fmt(fMaxWt,0)+' <span class=unit>kg</span>';
  $('frevPct').textContent=fmt(ftgtPct)+'%';$('frevNeedVol').innerHTML=volFmt(ftgtNeed);
@@ -378,6 +400,7 @@ document.querySelectorAll('label').forEach(l=>{let n=l.nextElementSibling;if(n&&
 <script>
 const ADMIN_PASSWORD="TCMW@cody202688";
 let EMPLOYEE_PASSWORD="TCMW2026";
+try{const _sp=localStorage.getItem('tcmw_emp_pass');if(_sp)EMPLOYEE_PASSWORD=_sp;}catch(e){}
 function doLogin(){
   const pass=document.getElementById('loginPass').value;
   const err=document.getElementById('loginError');
@@ -389,13 +412,42 @@ function doLogin(){
   document.getElementById('loginGate').style.display='none';
   document.getElementById('appRoot').style.display='block';
   document.getElementById('roleLabel').textContent=role;
+  document.getElementById('adminBox').style.display=role.startsWith('管理員')?'block':'none';
+  if(role.startsWith('管理員'))fillCoef();
 }
 document.getElementById('loginBtn').addEventListener('click',doLogin);
 document.getElementById('loginPass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
 document.getElementById('logoutBtn').addEventListener('click',()=>{
   document.getElementById('loginPass').value='';
   document.getElementById('appRoot').style.display='none';
+  document.getElementById('adminBox').style.display='none';
   document.getElementById('loginGate').style.display='flex';
+});
+
+function fillCoef(){
+  document.getElementById('coefPackS').value=window.COEF.packS;
+  document.getElementById('coefPackF').value=window.COEF.packF;
+  document.getElementById('coefCuDensity').value=window.COEF.cuDensity;
+  document.getElementById('coefConstCu').value=window.COEF.constCu;
+  document.getElementById('coefConstAl').value=window.COEF.constAl;
+}
+document.getElementById('updateEmployeePassBtn').addEventListener('click',()=>{
+  const np=document.getElementById('newEmployeePass').value.trim();
+  if(np.length<4){alert('密碼至少 4 個字 · Password minimal 4 karakter');return;}
+  EMPLOYEE_PASSWORD=np;
+  try{localStorage.setItem('tcmw_emp_pass',np);}catch(e){}
+  document.getElementById('passUpdateMsg').style.display='block';
+  document.getElementById('newEmployeePass').value='';
+});
+document.getElementById('saveCoefBtn').addEventListener('click',()=>{
+  window.COEF.packS=parseFloat(document.getElementById('coefPackS').value)||0.78;
+  window.COEF.packF=parseFloat(document.getElementById('coefPackF').value)||0.85;
+  window.COEF.cuDensity=parseFloat(document.getElementById('coefCuDensity').value)||8.9;
+  window.COEF.constCu=parseFloat(document.getElementById('coefConstCu').value)||0.0086;
+  window.COEF.constAl=parseFloat(document.getElementById('coefConstAl').value)||0.002622;
+  try{localStorage.setItem('tcmw_coef',JSON.stringify(window.COEF));}catch(e){}
+  document.getElementById('coefMsg').style.display='block';
+  if(typeof calc==='function')calc();
 });
 </script>
 </body></html>
