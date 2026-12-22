@@ -63,7 +63,33 @@ label{cursor:pointer}
 .card{position:relative}
 .hint{background:#eaf3ff;border:1.5px solid #bcd8ff;color:#0b4f9c;border-radius:16px;padding:14px 16px;font-weight:650;margin:0 0 4px}
 
-</style></head><body><main class="wrap">
+
+#loginGate{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(900px 500px at 15% -5%,#dceeff 0,transparent 55%),radial-gradient(800px 480px at 95% 0,#e3f6e8 0,transparent 50%),#f5f5f7}
+.login-card{width:min(420px,100%);background:rgba(255,255,255,.82);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);border:1px solid rgba(255,255,255,.75);border-radius:28px;padding:34px 30px;box-shadow:0 24px 60px rgba(0,0,0,.14);text-align:left}
+.login-card .chip{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;color:#0071e3;background:#e8f3ff;border-radius:999px;padding:6px 12px;margin-bottom:16px}
+.login-card h2{margin:0 0 8px;font-size:28px;letter-spacing:-.02em}
+.login-card p.sub{margin:0 0 22px;color:#6e6e73;font-size:15px;line-height:1.6}
+.login-card input{width:100%;height:58px;border:1px solid rgba(0,0,0,.12);border-radius:16px;padding:0 16px;font:inherit;font-size:19px;background:#fff;margin-bottom:14px}
+.login-card button{width:100%;height:56px;border:0;border-radius:16px;background:#0071e3;color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer}
+#loginError{display:none;color:#d70015;font-size:14px;margin:-4px 0 14px}
+.login-hint{font-size:13px;color:#6e6e73;line-height:1.6;margin-top:18px}
+#appRoot{display:none}
+.role-bar{display:flex;justify-content:flex-end;margin-bottom:8px}
+.role-badge{background:rgba(255,255,255,.8);border:1px solid rgba(0,0,0,.08);border-radius:999px;padding:8px 14px;font-size:14px}
+.role-badge button{border:0;background:transparent;color:#0071e3;font:inherit;font-weight:700;cursor:pointer}
+</style></head><body>
+<div id="loginGate"><div class="login-card">
+<span class="chip">東誠 TCMW · Paper Bobbin</span>
+<h2>木軸容量計算器</h2>
+<p class="sub">請輸入登入密碼<br>Silakan masukkan password login</p>
+<input type="password" id="loginPass" placeholder="密碼 · Password" autocomplete="current-password">
+<p id="loginError">密碼錯誤，請重新輸入 · Password salah, coba lagi</p>
+<button id="loginBtn">登入 · Login</button>
+<p class="login-hint">員工請使用員工密碼登入。<br>Karyawan gunakan password karyawan untuk masuk.</p>
+</div></div>
+<div id="appRoot">
+<div class="wrap" style="padding-bottom:0"><div class="role-bar"><div class="role-badge">身份 Status：<b id="roleLabel">--</b> ｜ <button id="logoutBtn">登出 Logout</button></div></div></div>
+<main class="wrap">
 <div class="eyebrow">東誠 TCMW · 紙包木軸 · Bobin Kertas</div>
 <h1>木軸容量計算器 <span class="v">v3</span></h1>
 <div class="sub">Kalkulator Kapasitas Bobin Kayu<br>絞線與扁線 · 中文 ＋ Bahasa Indonesia</div>
@@ -286,7 +312,7 @@ label{cursor:pointer}
 <p class="note">最小圓盤直徑已含 D 安全邊距；若現有 A 小於此值，請換更大的軸或分軸裝。<br>Diameter piringan minimum sudah termasuk margin aman D; jika A lebih kecil, pakai bobin lebih besar atau bagi ke beberapa bobin.</p></div></section>
 
 <footer class="note">估計工具，不取代實測與秤重。排線間隙以填充係數估計；絞線圓線在軸上不會 100% 密實。<br>Alat estimasi, bukan pengganti pengukuran &amp; penimbangan.</footer>
-</main><script>
+</main></div><script>
 const PRESETS=[[35,7.6],[50,9.2],[60,10.9],[70,10.9],[95,14.0],[120,14.2],[177,19.8],[253,23.6],[315,26.5]];
 const $=id=>document.getElementById(id), num=id=>parseFloat($(id).value)||0, fmt=(n,d=1)=>isFinite(n)?n.toLocaleString('zh-Hant',{maximumFractionDigits:d,minimumFractionDigits:d}):'–';
 // sSize options hardcoded in HTML for preview without JS
@@ -348,4 +374,28 @@ function calc(){
 }
 document.querySelectorAll('input,select').forEach(e=>{e.disabled=false;e.readOnly=false;e.removeAttribute('disabled');e.removeAttribute('readonly');e.addEventListener('input',calc);e.addEventListener('change',calc);e.addEventListener('keyup',calc);});
 document.querySelectorAll('label').forEach(l=>{let n=l.nextElementSibling;if(n&&(n.tagName=='INPUT'||n.tagName=='SELECT')&&n.id)l.htmlFor=n.id;});function initCalc(){try{calc();}catch(e){console.error(e);}}initCalc();document.addEventListener('DOMContentLoaded',initCalc);window.addEventListener('load',initCalc);
-</script></body></html>
+</script></div>
+<script>
+const ADMIN_PASSWORD="TCMW@cody202688";
+let EMPLOYEE_PASSWORD="TCMW2026";
+function doLogin(){
+  const pass=document.getElementById('loginPass').value;
+  const err=document.getElementById('loginError');
+  let role=null;
+  if(pass===ADMIN_PASSWORD) role='管理員 Admin';
+  else if(pass===EMPLOYEE_PASSWORD) role='員工 Karyawan';
+  else {err.style.display='block';return;}
+  err.style.display='none';
+  document.getElementById('loginGate').style.display='none';
+  document.getElementById('appRoot').style.display='block';
+  document.getElementById('roleLabel').textContent=role;
+}
+document.getElementById('loginBtn').addEventListener('click',doLogin);
+document.getElementById('loginPass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+document.getElementById('logoutBtn').addEventListener('click',()=>{
+  document.getElementById('loginPass').value='';
+  document.getElementById('appRoot').style.display='none';
+  document.getElementById('loginGate').style.display='flex';
+});
+</script>
+</body></html>
