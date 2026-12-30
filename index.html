@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>漆膜厚度查詢 | PT. Tongcheng v9.3</title>
+<style>
+:root{
+  --bg:#F2F2F7;--card:#fff;--fill:#E9E9EE;--line:#DADADF;
+  --text:#1C1C1E;--text2:#55555B;--accent:#1A5C3A;
+  --red:#B3261E;--amber:#8A4B00;--blue:#0B57A4;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','PingFang TC','Microsoft JhengHei','Noto Sans TC','Segoe UI',Roboto,Arial,sans-serif;font-size:17px;line-height:1.5;color:var(--text);background:var(--bg);min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none;border:0;background:none}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #7FB79A;outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 32px}
+.header{padding:20px 4px 14px}
+.header h1{font-size:28px;line-height:1.2;font-weight:700}
+.header p{font-size:15px;color:var(--text2);margin-top:4px}
+.seg{display:flex;background:var(--fill);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;min-height:46px;padding:6px 8px;border-radius:10px;font-size:17px;font-weight:600;line-height:1.25;color:var(--text2)}
+.seg button.on{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.16)}
+.seg small{display:block;font-size:13px;font-weight:500}
+.card{background:var(--card);border-radius:18px;padding:18px;margin-top:16px}
+.card label,.lab{display:block;font-size:16px;font-weight:600;margin-bottom:8px}
+.size{position:relative}
+#dia{width:100%;height:64px;padding:0 64px 0 16px;font:inherit;font-size:32px;font-weight:700;font-variant-numeric:tabular-nums;border:0;border-radius:12px;background:var(--bg);color:var(--text);-moz-appearance:textfield}
+#dia::-webkit-inner-spin-button{-webkit-appearance:none}
+.size span{position:absolute;right:16px;top:18px;font-size:19px;color:var(--text2)}
+.lab{margin-top:18px}
+.search-btn{width:100%;min-height:54px;margin-top:18px;border-radius:14px;background:var(--accent);color:#fff;font-size:18px;font-weight:600}
+.search-btn:active{opacity:.85}
+.hero{margin:28px 4px 12px}
+.hero h2{font-size:30px;line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums}
+.hero p{font-size:16px;color:var(--text2);margin-top:2px}
+.sec{font-size:22px;font-weight:700;margin:30px 4px 10px;line-height:1.3}
+.info{background:var(--card);border-radius:18px;padding:4px 18px;margin-top:12px}
+.info>div{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.info>div:last-child{border:0}
+.info dt{color:var(--text2);font-size:16px;flex:none;max-width:48%}
+.info dd{font-size:19px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.info dd small{display:block;font-size:14px;font-weight:400;color:var(--text2)}
+.gs{display:grid;gap:12px;margin-top:12px}
+.g{background:var(--card);border-radius:18px;padding:16px 18px}
+.g header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.g h3{font-size:24px;font-weight:700}
+.g header span{font-size:15px;color:var(--text2)}
+.k{font-size:15px;color:var(--text2);margin-top:8px}
+.big{font-size:clamp(33px,10vw,42px);line-height:1.15;letter-spacing:-.01em;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.big small{font-size:17px;font-weight:500;color:var(--text2)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.pair dt{font-size:15px;color:var(--text2);line-height:1.35}
+.pair dd{font-size:26px;line-height:1.25;font-weight:700;font-variant-numeric:tabular-nums}
+.pair dd small{display:block;font-size:15px;font-weight:400;color:var(--text2)}
+.pair>div{display:flex;flex-direction:column;justify-content:space-between}
+@media(min-width:720px){.gs.n3{grid-template-columns:repeat(3,1fr)}.gs.n2{grid-template-columns:1fr 1fr}.n3 .big{font-size:27px}.n3 .pair{grid-template-columns:1fr}}
+.warnbox{background:#FFF1D6;color:#6B3A00;border-radius:14px;padding:13px 16px;margin-top:12px;font-size:16px;line-height:1.5}
+.no-data{text-align:center;padding:40px 20px;color:var(--text2)}
+.bs,.era,.method-tag,.diff-tag{display:inline-block;font-size:14px;font-weight:600;border-radius:7px;padding:1px 8px;white-space:nowrap;vertical-align:baseline;line-height:1.55}
+.bs-tab,.d-same{background:#DDF1E3;color:#14532D}.bs-std,.era-new,.method-twist{background:#DCEBFB;color:var(--blue)}
+.bs-sys,.era-old,.method-ball{background:#FFE7C2;color:var(--amber)}.bs-no{background:var(--fill);color:var(--text2)}.d-more{background:#FBE0DE;color:var(--red)}
+.rank{background:var(--card);border-radius:18px;padding:16px 18px}
+.rk{display:grid;grid-template-columns:86px 1fr 62px;gap:10px;align-items:center;padding:7px 0;font-weight:600;font-variant-numeric:tabular-nums}
+.rk i{display:block;height:14px;border-radius:7px;background:var(--accent)}
+.rk.o i{background:#D98A1F}.rk span:last-child{text-align:right}
+.lg{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;color:var(--text2);margin-bottom:8px}
+.lg b{display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--accent);margin-right:6px}.lg .o{background:#D98A1F}
+.tiny{font-size:15px;color:var(--text2);line-height:1.5;margin-top:8px}
+.tiny.warn{color:var(--red);font-weight:600}
+.src{font-size:16px;line-height:1.6;color:var(--text2)}
+.src strong{color:var(--text)}
+.calc dt{font-weight:700;margin-top:16px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.calc dd{margin-top:3px;font-size:16px;font-variant-numeric:tabular-nums}
+details.row{background:var(--card);border-radius:14px;margin-top:10px}
+details.row>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 18px;font-size:17px;font-weight:600;cursor:pointer;line-height:1.35}
+details.row>summary::-webkit-details-marker{display:none}
+details.row>summary::after{content:"";width:9px;height:9px;flex:none;border-right:2.5px solid #8E8E93;border-bottom:2.5px solid #8E8E93;transform:rotate(-45deg)}
+details.row[open]>summary::after{transform:rotate(45deg)}
+.in{padding:0 18px 18px}
+.cmp{width:100%;border-collapse:collapse;font-size:16px;table-layout:fixed}
+.cmp th,.cmp td{padding:10px 6px 10px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.4;overflow-wrap:break-word}
+.cmp thead th{font-size:15px}
+.cmp small{display:block;font-size:14px;font-weight:400;color:var(--text2)}
+.cmp tbody th{font-size:15px;font-weight:500;color:var(--text2)}
+.cmp td{font-weight:600;font-variant-numeric:tabular-nums}
+.cmp tr.chg td:last-child{color:var(--red)}
+.cmp tbody tr:last-child>*{border-bottom:0}
+.c-gray{color:var(--text2);font-weight:400}
+.in h4{font-size:18px;margin:14px 0 4px}
+.scroll{overflow-x:auto}
+.scroll table{border-collapse:collapse;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll th,.scroll td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line);text-align:left}
+.scroll .hot{color:var(--red);font-weight:600}
+.hist p{margin-bottom:12px;font-size:16px}.hist b{display:block}
+.log{margin-left:22px;font-size:16px}.log li{margin-bottom:6px}
+.footer{padding:28px 4px 0;font-size:14px;color:var(--text2);line-height:1.6}
+</style>
+</head>
+<body>
+<style>
+/* ══════════════════════════════════════════
+   密碼鎖定覆蓋層
+══════════════════════════════════════════ */
+#lock-overlay,#admin-overlay{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  background:linear-gradient(135deg,#0D3D22 0%,#1A5C3A 60%,#0a2e19 100%);
+  z-index:9999;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:24px;
+}
+#admin-overlay{display:none;}
+.lock-card{
+  background:#fff;border-radius:16px;padding:28px 24px;
+  width:100%;max-width:380px;box-shadow:0 8px 32px rgba(0,0,0,.35);
+  text-align:center;
+}
+.lock-logo{font-size:36px;margin-bottom:8px}
+.lock-company{font-size:15px;font-weight:700;color:#1A5C3A;margin-bottom:2px}
+.lock-sub{font-size:12px;color:#888;margin-bottom:20px}
+.lock-title{font-size:14px;font-weight:600;color:#333;margin-bottom:14px}
+.lock-input{
+  width:100%;padding:12px 14px;font-size:18px;
+  border:1.5px solid #ddd;border-radius:10px;
+  text-align:center;letter-spacing:4px;outline:none;
+  color:#222;background:#fafafa;
+  -webkit-appearance:none;appearance:none;
+}
+.lock-input:focus{border-color:#1A5C3A;box-shadow:0 0 0 3px rgba(26,92,58,.15)}
+.lock-btn{
+  width:100%;margin-top:14px;padding:13px;
+  font-size:15px;font-weight:700;letter-spacing:.5px;
+  background:#1A5C3A;color:#fff;border:none;
+  border-radius:10px;cursor:pointer;-webkit-appearance:none;
+}
+.lock-btn:active{opacity:.85}
+.lock-btn.secondary{
+  background:#fff;color:#1A5C3A;border:1.5px solid #1A5C3A;
+  margin-top:8px;font-size:13px;padding:10px;
+}
+.lock-btn.danger{background:#A32D2D;}
+.lock-btn.gray{background:#888;}
+.lock-error{margin-top:10px;font-size:13px;color:#A32D2D;font-weight:500;min-height:20px;}
+.lock-success{margin-top:10px;font-size:13px;color:#1A5C3A;font-weight:600;min-height:20px;}
+.lock-attempts{font-size:11px;color:#bbb;margin-top:8px}
+.lock-footer{
+  margin-top:20px;font-size:11px;color:rgba(255,255,255,.45);
+  text-align:center;line-height:1.6;
+}
+/* 管理員後台 */
+.admin-section{margin-bottom:18px;text-align:left;}
+.admin-section-title{
+  font-size:12px;font-weight:700;color:#1A5C3A;
+  text-transform:uppercase;letter-spacing:.5px;
+  margin-bottom:10px;padding-bottom:6px;
+  border-bottom:1px solid #eee;
+}
+.pwd-list{list-style:none;padding:0;margin:0 0 10px;}
+.pwd-list li{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 10px;background:#f7f7f7;
+  border-radius:8px;margin-bottom:6px;
+  border:1px solid #eee;
+}
+.pwd-list li .pwd-label{
+  flex:1;font-size:14px;font-family:monospace;
+  font-weight:600;color:#222;letter-spacing:1px;
+}
+.pwd-list li .pwd-note{font-size:11px;color:#888;flex:1;}
+.pwd-del{
+  background:#fee2e2;color:#A32D2D;border:none;
+  border-radius:6px;padding:4px 10px;font-size:12px;
+  cursor:pointer;font-weight:600;white-space:nowrap;
+}
+.pwd-del:hover{background:#fca5a5;}
+.add-pwd-row{display:flex;gap:8px;margin-top:6px;}
+.add-pwd-row input{
+  flex:1;padding:9px 12px;font-size:14px;
+  border:1.5px solid #ddd;border-radius:8px;
+  outline:none;font-family:monospace;letter-spacing:1px;
+}
+.add-pwd-row input:focus{border-color:#1A5C3A;}
+.add-pwd-row button{
+  padding:9px 14px;background:#1A5C3A;color:#fff;
+  border:none;border-radius:8px;font-size:13px;
+  font-weight:700;cursor:pointer;white-space:nowrap;
+}
+.admin-divider{border:none;border-top:1px dashed #ddd;margin:18px 0;}
+.admin-back-btn{
+  width:100%;padding:11px;font-size:14px;font-weight:600;
+  background:#fff;color:#666;border:1.5px solid #ddd;
+  border-radius:10px;cursor:pointer;margin-top:4px;
+}
+/* 浮動管理員入口 */
+#admin-trigger{
+  position:fixed;bottom:16px;right:16px;
+  width:42px;height:42px;border-radius:50%;
+  background:rgba(26,92,58,.15);border:1px solid rgba(26,92,58,.2);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;z-index:100;font-size:18px;
+  transition:all .2s;
+}
+#admin-trigger:hover{background:rgba(26,92,58,.3);}
+.admin-card-title{
+  font-size:16px;font-weight:700;color:#1A5C3A;
+  margin-bottom:4px;
+}
+.admin-card-sub{font-size:12px;color:#888;margin-bottom:20px;}
+</style>
+
+<!-- ══ 登入覆蓋層 ══ -->
+<div id="lock-overlay">
+  <div class="lock-card">
+    <div class="lock-logo">🔒</div>
+    <div class="lock-company">PT. Tongcheng</div>
+    <div class="lock-sub">東誠電線電纜 · Sistem Internal</div>
+    <div class="lock-title">請輸入存取密碼<br><span style="font-size:12px;color:#888;font-weight:400">Masukkan kata sandi akses</span></div>
+    <input class="lock-input" type="password" id="lock-pwd"
+           placeholder="••••••" maxlength="20"
+           onkeydown="if(event.key==='Enter')window.checkPwd&&window.checkPwd()">
+    <button class="lock-btn" onclick="window.checkPwd&&window.checkPwd()">進入系統 / Masuk</button>
+    <div class="lock-error" id="lock-msg"></div>
+    <div class="lock-attempts" id="lock-att"></div>
+    <button class="lock-btn secondary" onclick="window.showAdminPanel&&window.showAdminPanel()">🔧 管理員設定</button>
+  </div>
+  <div class="lock-footer">
+    PT. Tongcheng Internal Use Only &nbsp;|&nbsp; 漆膜厚度查詢系統 v9.3
+  </div>
+</div>
+
+<!-- ══ 管理員後台覆蓋層 ══ -->
+<div id="admin-overlay">
+  <div class="lock-card" style="max-width:420px;text-align:left;">
+    <div style="text-align:center;">
+      <div class="lock-logo">⚙️</div>
+      <div class="admin-card-title">管理員後台</div>
+      <div class="admin-card-sub">Panel Admin · PT. Tongcheng</div>
+    </div>
+
+    <!-- Step 1: 驗證管理員密碼 -->
+    <div id="admin-auth-step">
+      <div class="admin-section-title" style="text-align:center;">請先輸入管理員密碼</div>
+      <input class="lock-input" type="password" id="admin-pwd-input"
+             placeholder="管理員密碼" maxlength="30" style="margin-bottom:0;"
+             onkeydown="if(event.key==='Enter')window.verifyAdmin&&window.verifyAdmin()">
+      <button class="lock-btn" onclick="window.verifyAdmin&&window.verifyAdmin()" style="margin-top:12px;">驗證身份</button>
+      <div class="lock-error" id="admin-auth-msg"></div>
+      <button class="admin-back-btn" onclick="window.backToLogin&&window.backToLogin()" style="margin-top:10px;">← 返回登入</button>
+    </div>
+
+    <!-- Step 2: 管理介面（驗證後顯示） -->
+    <div id="admin-main-step" style="display:none;">
+
+      <div class="admin-section">
+        <div class="admin-section-title">👷 變更品管人員登入密碼</div>
+        <input type="text" id="new-emp-pwd" placeholder="新品管密碼"
+               style="width:100%;padding:9px 12px;font-size:15px;border:1.5px solid #ddd;border-radius:8px;outline:none;letter-spacing:1px;margin-bottom:0;"
+               onkeydown="if(event.key==='Enter')window.changeEmpPwd&&window.changeEmpPwd()">
+        <button class="lock-btn" onclick="window.changeEmpPwd&&window.changeEmpPwd()" style="margin-top:10px;font-size:13px;padding:10px;">更新品管密碼</button>
+        <div class="lock-error" id="emp-pwd-msg"></div>
+        <div class="lock-success" id="emp-pwd-ok"></div>
+      </div>
+
+      <hr class="admin-divider">
+
+      <div class="admin-section">
+        <div class="admin-section-title">🔑 變更管理員登入密碼</div>
+        <input type="password" id="new-admin-pwd1" placeholder="新管理員密碼"
+               style="width:100%;padding:9px 12px;font-size:14px;border:1.5px solid #ddd;border-radius:8px;outline:none;margin-bottom:8px;"
+               onkeydown="if(event.key==='Enter')document.getElementById('new-admin-pwd2').focus()">
+        <input type="password" id="new-admin-pwd2" placeholder="再輸入一次確認"
+               style="width:100%;padding:9px 12px;font-size:14px;border:1.5px solid #ddd;border-radius:8px;outline:none;"
+               onkeydown="if(event.key==='Enter')window.changeAdminPwd&&window.changeAdminPwd()">
+        <button class="lock-btn danger" onclick="window.changeAdminPwd&&window.changeAdminPwd()" style="margin-top:10px;font-size:13px;padding:10px;">更新管理員密碼</button>
+        <div class="lock-error" id="admin-pwd-msg"></div>
+        <div class="lock-success" id="admin-pwd-ok"></div>
+      </div>
+
+      <button class="admin-back-btn" onclick="window.backToLogin&&window.backToLogin()">← 返回登入頁</button>
+    </div>
+  </div>
+  <div class="lock-footer">
+    管理員專用 · Admin Only &nbsp;|&nbsp; PT. Tongcheng
+  </div>
+</div>
+
+<!-- 進入系統後：浮動管理員入口 -->
+<div id="admin-trigger" style="display:none;" title="管理員設定">⚙️</div>
+
+<script>
+/* ══════════════════════════════════════════════════
+   PT. Tongcheng — 密碼管理系統
+   原始碼只存加鹽雜湊值，不存密碼明碼
+══════════════════════════════════════════════════ */
+(function(){
+
+  // ── 儲存 key
+  const S_AUTH      = "tc_auth_v4";
+  const S_EMP_PWD   = "tc_emp_pwd";
+  const S_ADMIN_PWD = "tc_admin_pwd";
+  const S_LOCK      = "tc_lock";
+  const MAX_TRIES   = 5;
+  const LOCK_MINS   = 30;
+
+  // ── 預設值（首次使用）
+  const DEFAULT_EMP_HASH   = "h1$6a734ee24c556282404f3fc8$0583f1f17dc985e129716b1883feeab719b3e4f56e91ae5766d27204a76a699f";
+  const DEFAULT_ADMIN_HASH = "h1$d93e8aec34906e18d53f02fa$28ea69431269e3fbfefff759b1061fd80ec7a3116f554eb076c3c8abaffea70e";
+
+  // ── 讀取 / 寫入 helpers
+  // SHA-256（純 JS，離線檔案也能用）
+  const K=[],H0=[];
+  (function(){ let n=2; const f=x=>((x-Math.floor(x))*4294967296)|0;
+    while(K.length<64){ let p=true; for(let i=2;i*i<=n;i++) if(n%i===0){p=false;break;}
+      if(p){ if(H0.length<8)H0.push(f(Math.pow(n,1/2))); K.push(f(Math.pow(n,1/3))); } n++; } })();
+  function sha(str){
+    const b=Array.from(new TextEncoder().encode(str)), bits=b.length*8, h=H0.slice(), w=new Int32Array(64);
+    b.push(128); while(b.length%64!==56)b.push(0);
+    b.push(0,0,0,0,(bits>>>24)&255,(bits>>>16)&255,(bits>>>8)&255,bits&255);
+    const R=(x,n)=>(x>>>n)|(x<<(32-n));
+    for(let o=0;o<b.length;o+=64){
+      for(let i=0;i<16;i++)w[i]=(b[o+i*4]<<24)|(b[o+i*4+1]<<16)|(b[o+i*4+2]<<8)|b[o+i*4+3];
+      for(let i=16;i<64;i++){const x=w[i-15],y=w[i-2];w[i]=(w[i-16]+(R(x,7)^R(x,18)^(x>>>3))+w[i-7]+(R(y,17)^R(y,19)^(y>>>10)))|0;}
+      let [A,B,C,D,E,F,G,I]=h;
+      for(let i=0;i<64;i++){
+        const t=(I+(R(E,6)^R(E,11)^R(E,25))+((E&F)^(~E&G))+K[i]+w[i])|0, u=((R(A,2)^R(A,13)^R(A,22))+((A&B)^(A&C)^(B&C)))|0;
+        I=G;G=F;F=E;E=(D+t)|0;D=C;C=B;B=A;A=(t+u)|0; }
+      [A,B,C,D,E,F,G,I].forEach((v,i)=>{h[i]=(h[i]+v)|0;});
+    }
+    return h.map(v=>(v>>>0).toString(16).padStart(8,"0")).join("");
+  }
+  function stretch(salt,pw){ let h=sha(salt+pw); for(let i=0;i<20000;i++)h=sha(salt+h); return h; }
+  function makeHash(pw){ const a=new Uint8Array(12); crypto.getRandomValues(a);
+    const salt=Array.from(a,x=>x.toString(16).padStart(2,"0")).join(""); return "h1$"+salt+"$"+stretch(salt,pw); }
+  // 先前在管理員後台改過的舊密碼（明碼）仍可登入，登入後自動改存雜湊值
+  function matches(key,def,val){
+    const st=localStorage.getItem(key)||def;
+    if(st.slice(0,3)==="h1$"){ const q=st.split("$"); return stretch(q[1],val)===q[2]; }
+    if(st!==val)return false;
+    save(key,val); return true;
+  }
+  function save(key,p){ try{localStorage.setItem(key,makeHash(p));}catch(e){} }
+  const isEmp=v=>matches(S_EMP_PWD,DEFAULT_EMP_HASH,v), isAdmin=v=>matches(S_ADMIN_PWD,DEFAULT_ADMIN_HASH,v);
+  function setEmpPwd(p){ save(S_EMP_PWD,p); }
+  function setAdminPwd(p){ save(S_ADMIN_PWD,p); }
+  function getLockInfo(){ try{return JSON.parse(localStorage.getItem(S_LOCK)||"{}");}catch(e){return {};} }
+  function setLockInfo(t,u){ try{localStorage.setItem(S_LOCK,JSON.stringify({tries:t,lockedUntil:u}));}catch(e){} }
+
+  // ── 每次頁面載入都強制重新登入
+  try{ sessionStorage.removeItem(S_AUTH); }catch(e){}
+
+  // ════════════════════════════════════
+  //  品管人員登入
+  // ════════════════════════════════════
+  function checkPwd(){
+    const info=getLockInfo(), now=Date.now();
+    if(info.lockedUntil && now<info.lockedUntil){
+      const m=Math.ceil((info.lockedUntil-now)/60000);
+      document.getElementById("lock-msg").textContent="⛔ 已鎖定，請 "+m+" 分鐘後再試";
+      document.getElementById("lock-att").textContent=""; return;
+    }
+    const val=document.getElementById("lock-pwd").value.trim();
+    if(isEmp(val)){
+      try{sessionStorage.setItem(S_AUTH,"ok");}catch(e){}
+      setLockInfo(0,0);
+      document.getElementById("lock-overlay").style.display="none";
+      document.getElementById("admin-trigger").style.display="flex";
+    } else {
+      const tries=(info.tries||0)+1, rem=MAX_TRIES-tries;
+      if(tries>=MAX_TRIES){
+        setLockInfo(tries,now+LOCK_MINS*60000);
+        document.getElementById("lock-msg").textContent="⛔ 已鎖定 "+LOCK_MINS+" 分鐘（嘗試次數過多）";
+        document.getElementById("lock-att").textContent="";
+      } else {
+        setLockInfo(tries,0);
+        document.getElementById("lock-msg").textContent="❌ 密碼錯誤 / Kata sandi salah";
+        document.getElementById("lock-att").textContent="還可嘗試 "+rem+" 次";
+      }
+      document.getElementById("lock-pwd").value="";
+      document.getElementById("lock-pwd").focus();
+    }
+  }
+  window.checkPwd=checkPwd;
+
+  // ════════════════════════════════════
+  //  管理員面板
+  // ════════════════════════════════════
+  function showAdminPanel(){
+    document.getElementById("lock-overlay").style.display="none";
+    document.getElementById("admin-overlay").style.display="flex";
+    document.getElementById("admin-auth-step").style.display="block";
+    document.getElementById("admin-main-step").style.display="none";
+    document.getElementById("admin-auth-msg").textContent="";
+    document.getElementById("admin-pwd-input").value="";
+    setTimeout(function(){ try{document.getElementById("admin-pwd-input").focus();}catch(e){} },200);
+  }
+  window.showAdminPanel=showAdminPanel;
+
+  function showAdminFromInside(){
+    document.getElementById("admin-trigger").style.display="none";
+    showAdminPanel();
+  }
+  window.showAdminFromInside=showAdminFromInside;
+
+  // ── 統一在這裡綁定所有按鈕事件（避免 onclick 閉包找不到的問題）
+  document.addEventListener("DOMContentLoaded", function(){
+    var t=document.getElementById("admin-trigger");
+    if(t) t.addEventListener("click", showAdminFromInside);
+  });
+  // 若 DOMContentLoaded 已過，直接綁
+  if(document.readyState!=="loading"){
+    var t=document.getElementById("admin-trigger");
+    if(t) t.addEventListener("click", showAdminFromInside);
+  }
+
+  function backToLogin(){
+    document.getElementById("admin-overlay").style.display="none";
+    const isAuth=sessionStorage.getItem(S_AUTH)==="ok";
+    if(isAuth){
+      document.getElementById("admin-trigger").style.display="flex";
+    } else {
+      document.getElementById("lock-overlay").style.display="flex";
+      document.getElementById("lock-pwd").value="";
+      document.getElementById("lock-msg").textContent="";
+      document.getElementById("lock-att").textContent="";
+      setTimeout(function(){ try{document.getElementById("lock-pwd").focus();}catch(e){} },200);
+    }
+  }
+  window.backToLogin=backToLogin;
+
+  function verifyAdmin(){
+    const val=document.getElementById("admin-pwd-input").value;
+    if(isAdmin(val)){
+      document.getElementById("admin-auth-step").style.display="none";
+      document.getElementById("admin-main-step").style.display="block";
+      clearMessages();
+    } else {
+      document.getElementById("admin-auth-msg").textContent="❌ 管理員密碼錯誤";
+      document.getElementById("admin-pwd-input").value="";
+      document.getElementById("admin-pwd-input").focus();
+    }
+  }
+  window.verifyAdmin=verifyAdmin;
+
+  // ── 變更品管密碼
+  function changeEmpPwd(){
+    clearMessages();
+    const val=document.getElementById("new-emp-pwd").value.trim();
+    if(!val){ document.getElementById("emp-pwd-msg").textContent="請輸入新密碼"; return; }
+    if(val.length<4){ document.getElementById("emp-pwd-msg").textContent="密碼至少需要 4 個字元"; return; }
+    if(isAdmin(val)){ document.getElementById("emp-pwd-msg").textContent="⚠️ 不可與管理員密碼相同"; return; }
+    setEmpPwd(val);
+    document.getElementById("new-emp-pwd").value="";
+    showOk("emp-pwd-ok","✅ 品管密碼已更新為："+val);
+  }
+  window.changeEmpPwd=changeEmpPwd;
+
+  // ── 變更管理員密碼
+  function changeAdminPwd(){
+    clearMessages();
+    const p1=document.getElementById("new-admin-pwd1").value;
+    const p2=document.getElementById("new-admin-pwd2").value;
+    if(!p1){ document.getElementById("admin-pwd-msg").textContent="請輸入新密碼"; return; }
+    if(p1.length<6){ document.getElementById("admin-pwd-msg").textContent="管理員密碼至少 6 個字元"; return; }
+    if(p1!==p2){ document.getElementById("admin-pwd-msg").textContent="❌ 兩次輸入不一致"; return; }
+    if(isEmp(p1)){ document.getElementById("admin-pwd-msg").textContent="⚠️ 不可與品管密碼相同"; return; }
+    setAdminPwd(p1);
+    document.getElementById("new-admin-pwd1").value="";
+    document.getElementById("new-admin-pwd2").value="";
+    showOk("admin-pwd-ok","✅ 管理員密碼已更新！請牢記新密碼。");
+  }
+  window.changeAdminPwd=changeAdminPwd;
+
+  // ── 工具函數
+  function clearMessages(){
+    ["emp-pwd-msg","emp-pwd-ok","admin-pwd-msg","admin-pwd-ok"].forEach(function(id){
+      const el=document.getElementById(id); if(el)el.textContent="";
+    });
+  }
+  function showOk(id,msg){
+    const el=document.getElementById(id);
+    if(el){ el.textContent=msg; setTimeout(function(){ el.textContent=""; },4000); }
+  }
+
+  // 自動對焦
+  setTimeout(function(){ try{document.getElementById("lock-pwd").focus();}catch(e){} },300);
+
+})();
+</script>
+
+
+<div class="wrap">
+<div class="header"><h1 id="t-h1">漆膜厚度查詢</h1><p id="t-sub">PT. Tongcheng 東誠・漆包圓線</p></div>
+<div class="seg"><button class="on" id="btn-zh" onclick="setLang('zh')">中文</button><button id="btn-id" onclick="setLang('id')">Bahasa Indonesia</button></div>
+<div class="card">
+  <label id="lbl-dia" for="dia">裸線直徑</label>
+  <div class="size"><input type="number" inputmode="decimal" id="dia" step="0.001" min="0.45" max="5" value="2.400"><span>mm</span></div>
+  <div class="lab" id="lbl-type">材質</div>
+  <div class="seg"><button class="on" id="btn-cu" onclick="setMetal('CU')">銅線 CU</button><button id="btn-al" onclick="setMetal('AL')">鋁線 AL</button></div>
+  <button class="search-btn" onclick="lookup()" id="lbl-search">查詢</button>
+</div>
+<div id="results" style="display:none"></div>
+<div class="footer" id="t-foot"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+// v9.2  數據來源（尺寸以 µm 整數儲存）
+//  IEC 銅：IEC 60317-0-1:2013+AMD1:2019 表1、A.1、10~12
+//  IEC 鋁：IEC 60317-0-3:2024 表1、A.1、6~7
+//  JIS 本文：JIS C 3215-0-1 / 0-3:2025 表1、A.1（グレード1/2/3，方向與 IEC 相同）
+//  JIS 附屬書JA：同上，表JA.1、JA.4(銅)/JA.2(鋁)（0種/1種 = 舊 JIS C 3202:1994 規格值）
+//  東誠：TCMW/STD/QC/006 Rev.08（銅）、001 Rev.05（鋁）
+//  試驗方法：IEC 60851-5:2026 §5.4 §5.5；JIS C 3216-5:2011 4.4 4.5 JA.4.2
+//  JIS 2025 數值取自 JSA 公開草案
+// ══════════════════════════════════════════════════
+let lang='zh',metal='CU';
+const L=(zh,id)=>lang==='zh'?zh:id;
+
+// IEC：[標稱, 公差, 雙側最小皮膜 G1,G2,G3, 最大外徑 G1,G2,G3]
+const IEC20=[
+[450,5,22,42,64,491,513,533],[500,5,24,45,67,544,566,587],[560,6,25,47,71,606,630,653],[630,6,27,50,75,679,704,728],
+[710,7,28,53,80,762,789,814],[800,8,30,56,85,855,884,911],[900,9,32,60,90,959,989,1018],[1000,10,34,63,95,1062,1094,1124],
+[1120,11,34,65,98,1184,1217,1248],[1250,13,35,67,100,1316,1349,1381],[1400,14,36,69,103,1468,1502,1535],[1600,16,38,71,107,1670,1706,1740],
+[1800,18,39,73,110,1872,1909,1944],[2000,20,40,75,113,2074,2112,2148],[2240,22,41,77,116,2316,2355,2392],[2500,25,42,79,119,2578,2618,2656],
+[2800,28,43,81,123,2880,2922,2961],[3150,32,45,84,127,3233,3276,3316],[3550,36,46,86,130,3635,3679,3721],[4000,40,47,89,134,4088,4133,4176],
+[4500,45,49,92,138,4591,4637,4681],[5000,50,50,94,142,5093,5141,5186]];
+const IEC40=[
+[475,5,24,45,67,519,541,562],[530,6,25,47,71,576,600,623],[600,6,27,50,75,649,674,698],[670,7,28,53,80,722,749,774],
+[750,8,30,56,85,805,834,861],[850,9,32,60,90,909,939,968],[950,10,34,63,95,1012,1044,1074],[1060,11,34,65,98,1124,1157,1188],
+[1180,12,35,67,100,1246,1279,1311],[1320,13,36,69,103,1388,1422,1455],[1500,15,38,71,107,1570,1606,1640],[1700,17,39,73,110,1772,1809,1844],
+[1900,19,40,75,113,1974,2012,2048],[2120,21,41,77,116,2196,2235,2272],[2360,24,42,79,119,2438,2478,2516],[2650,27,43,81,123,2730,2772,2811],
+[3000,30,45,84,127,3083,3126,3166],[3350,34,46,86,130,3435,3479,3521],[3750,38,47,89,134,3838,3883,3926],[4250,43,49,92,138,4341,4387,4431],
+[4750,48,50,94,142,4843,4891,4936]];
+// IEC 破壞電壓（室溫）
+const BDV20=[[450,2300,4400,6800],[500,2400,4600,7000],[560,2500,4600,7100],[630,2600,4800,7100],[710,2600,4800,7200],[800,2600,4900,7400],[2500,2700,5000,7600]];
+const BDV40CU=[[475,2350,4500,6900],[530,2450,4600,7050],[600,2550,4700,7100],[670,2600,4800,7150],[750,2600,4850,7300],[850,2650,4950,7500]];
+
+// JIS 新版 2025 附屬書JA（銅鋁相同）：[標稱, 公差, 單側皮膜 0種,1種, 最大外徑 0種,1種]
+const JNEW=[
+[450,5,24,16,532,508],[500,5,25,17,586,560],[550,6,25,17,646,620],[600,6,26,17,698,672],[650,7,27,18,752,724],[700,7,28,19,804,776],
+[750,8,30,20,860,830],[800,8,31,21,914,882],[850,9,32,22,966,934],[900,9,33,23,1020,986],[950,10,34,24,1072,1038],[1000,10,36,25,1138,1102],
+[1100,11,37,26,1242,1204],[1200,13,37,26,1342,1304],[1300,13,39,27,1448,1408],[1400,14,39,27,1548,1508],[1500,15,41,28,1654,1612],
+[1600,16,41,28,1754,1712],[1700,17,42,29,1856,1814],[1800,18,42,29,1956,1914],[1900,19,44,30,2062,2018],[2000,20,44,30,2162,2118],
+[2100,21,45,31,2266,2220],[2200,22,46,32,2368,2322],[2300,24,46,32,2468,2422],[2400,25,48,33,2574,2526],[2500,25,49,34,2678,2628],
+[2600,27,49,34,2778,2728],[2700,28,49,34,2878,2828],[2800,28,49,34,2978,2928],[2900,30,49,34,3078,3028],[3000,30,49,34,3178,3128],
+[3200,34,49,34,3388,3338]];
+// 舊版（東誠現行文件）：[標稱, 銅公差, 鋁公差, 單側皮膜 G0,G1, 最大外徑 G0,G1]；公差 0 = 該文件沒有此尺寸
+const JOLD=[
+[500,10,10,25,17,586,560],[550,20,20,25,17,646,620],[600,20,20,26,17,698,672],[650,20,20,27,18,752,724],[700,20,20,28,19,804,776],
+[750,20,20,30,20,860,830],[800,20,20,31,21,914,882],[850,20,20,32,22,966,934],[900,20,20,33,23,1020,986],[950,20,20,34,24,1072,1038],
+[1000,20,30,36,25,1138,1102],[1050,20,30,37,26,1192,1154],[1100,20,30,37,26,1242,1204],[1150,20,30,37,26,1292,1254],[1200,20,30,37,26,1342,1304],
+[1250,20,30,39,27,1398,1358],[1300,20,30,39,27,1448,1408],[1350,20,30,39,27,1498,1458],[1400,20,30,39,27,1548,1508],[1450,30,30,41,27,1604,1562],
+[1500,30,30,41,28,1654,1612],[1550,30,30,41,28,1704,1662],[1600,30,30,41,28,1754,1712],[1650,30,30,42,29,1806,1764],[1700,30,30,42,29,1856,1814],
+[1750,30,30,42,29,1906,1864],[1800,30,30,42,29,1956,1914],[1850,0,30,44,30,2012,1968],[1900,30,30,44,30,2062,2018],[1950,0,30,44,30,2112,2068],
+[2000,30,30,44,30,2162,2118],[2050,0,30,45,31,2216,2170],[2100,30,30,45,31,2266,2220],[2200,30,30,46,32,2368,2322],[2240,0,30,46,32,2408,2362],
+[2300,30,30,46,32,2486,2422],[2400,30,30,48,33,2574,2526],[2500,30,30,49,34,2678,2628],[2600,30,30,49,34,2778,2728],[2650,0,30,49,34,2828,2778],
+[2700,30,30,49,34,2878,2828],[2800,30,30,49,34,2978,2928],[2900,30,30,49,34,3078,3028],[3000,30,30,49,34,3178,3128],[3100,40,40,49,34,3288,3238],
+[3200,40,40,49,34,3388,3338],[3350,0,40,49,34,3538,3488],[3400,0,40,49,34,3588,3538]];
+
+const mm=u=>(u/1000).toFixed(3), mm4=u=>Number.isInteger(u)?mm(u):(u/1000).toFixed(4);
+const exact=(tb,u)=>tb.find(r=>r[0]===u);
+
+function iecSpec(u,m){
+  if(u<450||u>5000)return null;
+  const hit=exact(IEC20,u)||exact(IEC40,u), nx=IEC20.find(r=>r[0]>=u), r=hit||nx;
+  const od=[5,6,7].map(i=>r[i]-r[0]+u);
+  if(m==='AL'&&u===850)od[1]=930; // IEC 60317-0-3:2024 表A.1 原文印 0,930
+  let b;
+  if(u>2500)b={v:[1300,2500,3800],ball:true};
+  else{
+    const tb=m==='CU'?BDV20.concat(BDV40CU).sort((x,y)=>x[0]-y[0]):BDV20;
+    b={v:tb.find(x=>x[0]>=u).slice(1),ball:false};
+  }
+  return{tol:r[1],inc:[r[2],r[3],r[4]],od,bdv:b,derived:!hit,ref:r[0],refOd:[r[5],r[6],r[7]],vref:u>2500?0:(m==='CU'?BDV20.concat(BDV40CU).sort((x,y)=>x[0]-y[0]):BDV20).find(x=>x[0]>=u)[0]};
+}
+function jisOld(u,m){
+  const r=exact(JOLD,u); if(!r)return null;
+  const tol=m==='CU'?r[1]:r[2]; if(!tol)return null;
+  let v;
+  if(u<750)v=[3000,2000];else if(u<1300)v=[3600,2400];else if(u<2100)v=[4600,3200];
+  else if(m==='AL')v=u<=2200?[5400,3700]:[2500,2500];
+  else v=u<=2500?[5400,3700]:null;
+  return{tol,film:[r[3],r[4]],od:[r[5],r[6]],bdv:v,ball:u>2200};
+}
+function jisNew(u,m){
+  const r=exact(JNEW,u); if(!r)return null;
+  let v;
+  if(m==='CU')v=u<500?[4200,2800]:u<=700?[4500,3050]:u<=1000?[5100,3400]:u<=1600?[5900,4150]:[6300,4350];
+  else{
+    const a={450:4700,500:4800,550:4800,600:4800,650:4900,700:5000,750:5100,800:5200,850:5200,900:5300,950:5400,1000:5500};
+    const g1=u<500?2800:u<=700?3050:u<=1000?3400:u<=1600?4150:4350;
+    v=[a[u]||(u<=1600?5900:6300),g1];
+  }
+  return{tol:r[1],film:[r[2],r[3]],od:[r[4],r[5]],bdv:v,ball:false};
+}
+
+
+// JIS 本文表1 有列、但 IEC 表沒有直接列出的日本尺寸：[標稱,公差,雙側皮膜1,2,3,最大外徑1,2,3]（照草案印刷值）
+const JBODY=[
+[550,6,25,47,71,596,620,643],[650,7,28,53,80,702,729,754],[700,7,28,53,80,752,779,804],
+[1100,11,34,65,98,1174,1207,1238],[1200,13,35,67,100,1266,1299,1331],[1300,13,36,69,103,1362,1402,1435],[2100,21,41,77,116,2176,2215,2252],
+[2200,22,41,77,116,2276,2315,2352],[2300,24,42,79,119,2378,2418,2456],[2400,25,42,79,119,2478,2518,2556],[2600,27,43,81,123,2680,2722,2761],
+[2700,28,43,81,123,2780,2822,2861],[2900,30,45,84,127,2983,3026,3066],[3150,32,45,84,127,3223,3276,3316],[3200,34,46,86,130,3285,3329,3371]];
+// 草案印刷值與規律（下一個較大尺寸推算）不符，列出推算值供核對
+const JDOUBT={1100:'1.164 / 1.197 / 1.228',1300:'Grade 1 = 1.368',3150:'Grade 1 = 3.233（IEC）'};
+function jisBody(u,m){
+  const r=exact(JBODY,u)||exact(IEC20,u)||exact(IEC40,u); if(!r||u<450||u>5000)return null;
+  return{tol:r[1],inc:[r[2],r[3],r[4]],od:[r[5],r[6],r[7]],bdv:iecSpec(u,m).bdv,t1:!!(exact(JBODY,u)||exact(IEC20,u)||JT1.includes(u))};
+}
+const JT1=[600,670,750,850,950,1500,1700,1900,3000]; // R40 尺寸中同時列在 JIS 表1 者
+
+// JIS 表 1 的草案疑似誤植值，推算時改用合規律的數字
+const JFIX={1100:[1164,1197,1228],1300:[1368,1402,1435],3150:[3233,3276,3316]};
+const JTAB1=JBODY.concat(IEC20,IEC40.filter(r=>JT1.includes(r[0]))).sort((a,b)=>a[0]-b[0]).filter((r,i,a)=>!i||a[i-1][0]!==r[0]);
+function jisCalc(u,m){ // 本文表沒有的尺寸：取表 1 下一個較大尺寸
+  if(jisBody(u,m)||!iecSpec(u,m))return null;
+  const r=JTAB1.find(x=>x[0]>=u),od=JFIX[r[0]]||[r[5],r[6],r[7]],i=iecSpec(u,m);
+  return{tol:r[1],inc:[r[2],r[3],r[4]],od:od.map(x=>x-r[0]+u),bdv:i.bdv,ref:r[0],refOd:od,vref:i.vref};
+}
+function jaCalc(u,m){ // 附屬書JA 表沒有的尺寸：標準沒有規定，比照取下一個較大尺寸
+  if(jisNew(u,m)||u<450||u>3200)return null;
+  const r=JNEW.find(x=>x[0]>=u),n=jisNew(r[0],m);
+  return{tol:n.tol,film:n.film,od:n.od.map(x=>x-r[0]+u),ref:r[0],refOd:n.od,bdv:n.bdv,ball:false};
+}
+const BS={tab:()=>`<span class="bs bs-tab">${L('表列值','Nilai tabel')}</span>`,cal:()=>`<span class="bs bs-sys">${L('推算值','Hasil hitungan')}</span>`,
+ std:()=>`<span class="bs bs-std">${L('標準規定','Aturan standar')}</span>`,sys:()=>`<span class="bs bs-sys">${L('標準沒規定，系統推算','Tidak diatur standar, hitungan sistem')}</span>`,no:()=>`<span class="bs bs-no">${L('無','Tidak ada')}</span>`};
+function calcBox(u,o){ // o:{std,ref,tol,film[],names[],refOd[],od[],filmStd,volt}
+  const line=f=>o.names.map((x,k)=>`<div>${x}：${f(k)}</div>`).join('');
+  return`<div class="calc">
+  <div class="tiny">${L(`${o.std} 的表沒有 ${mm(u)} mm。以下是推算值，不是標準表上直接寫的數字。`,`Tabel ${o.std} tidak memuat ${mm(u)} mm. Nilai berikut adalah hasil hitungan, bukan angka yang tertulis di tabel standar.`)}</div>
+  <dl><dt>1. ${L('找參考尺寸','Cari ukuran acuan')}</dt><dd>${L(`表中比 ${mm(u)} 大的下一個尺寸`,`Ukuran berikutnya di tabel yang lebih besar dari ${mm(u)}`)} = <b>${mm(o.ref)} mm</b></dd>
+  <dt>2. ${T_FT()} ${o.filmStd?BS.std():BS.sys()}</dt><dd>${L(`直接用 ${mm(o.ref)} 的皮膜，不用加減`,`Langsung memakai film ${mm(o.ref)}, tanpa tambah kurang`)}<br>${line(k=>mm(o.film[k]))}<div class="tiny">${o.filmStd||o.filmNote}</div></dd>
+  <dt>3. ${L('裸線公差','Toleransi kawat telanjang')} ${BS.sys()}</dt><dd>${L(`比照 ${mm(o.ref)} 的公差`,`Mengikuti toleransi ${mm(o.ref)}`)} = ±${mm(o.tol)}</dd>
+  <dt>4. ${L('最小完成外徑','Diameter luar min')} ${BS.sys()}</dt><dd>${L('標稱 − 公差 ＋ 最小皮膜','nominal − toleransi + film min')}<br>${line(k=>`${mm(u)} − ${mm(o.tol)} + ${mm(o.film[k])} = <b>${mm(u-o.tol+o.film[k])}</b>`)}</dd>
+  <dt>5. ${L('最大完成外徑','Diameter luar maks')} ${BS.sys()}</dt><dd>${L('標稱 ＋（參考尺寸最大外徑 − 參考尺寸標稱）','nominal + (diameter luar maks acuan − nominal acuan)')}<br>${line(k=>`${mm(u)} + (${mm(o.refOd[k])} − ${mm(o.ref)}) = <b>${mm(o.od[k])}</b>`)}</dd>
+  ${o.volt?`<dt>6. ${T_BV()} ${o.voltStd?BS.std():BS.sys()}</dt><dd>${o.volt}</dd>`:''}</dl>
+  <div class="tiny warn">⚠ ${L('公差和最大外徑不是標準規定的數字，接單前先跟客戶確認。','Toleransi dan diameter luar maks bukan angka dari standar; konfirmasi ke pelanggan sebelum menerima pesanan.')}</div></div>`;
+}
+const voltTxt=(u,s,cl)=>s.vref?L(`電壓表沒有這個尺寸時，用下一個較大尺寸 ${mm(s.vref)} mm 的電壓`,`Jika tidak ada di tabel tegangan, pakai ukuran berikutnya ${mm(s.vref)} mm`)+`<br>${s.bdv.v.map((v,k)=>`<div>Grade ${k+1}：${volt(v)}</div>`).join('')}<div class="tiny">${cl}</div>`
+  :L('大於 2.500 mm 是固定值，不用推算','Di atas 2.500 mm nilainya tetap, tidak perlu dihitung')+`<br>${s.bdv.v.map((v,k)=>`<div>Grade ${k+1}：${volt(v)}</div>`).join('')}<div class="tiny">${cl}</div>`;
+
+
+
+function fullTable(){
+  const sizes=[...new Set(JOLD.concat(JNEW).map(r=>r[0]))].sort((a,b)=>a-b);
+  const p=(a,b)=>{const x=a==null?'–':a,y=b==null?'–':b;return`<td${a!=null&&b!=null&&a!==b?' class="hot"':''}>${x===y?x:x+' | '+y}</td>`;},g=(s,f)=>s?f(s):null;
+  const rows=sizes.map(u=>{const o=jisOld(u,metal),n=jisNew(u,metal);if(!o&&!n)return'';
+    return`<tr><th scope="row">${mm(u)}</th>${p(g(o,s=>'±'+mm(s.tol)),g(n,s=>'±'+mm(s.tol)))}${[1,0].map(i=>p(g(o,s=>mm(s.film[i])),g(n,s=>mm(s.film[i])))+p(g(o,s=>mm(s.od[i])),g(n,s=>mm(s.od[i])))+p(g(o,s=>s.bdv?s.bdv[i]+(s.ball?'*':''):null),g(n,s=>String(s.bdv[i])))).join('')}</tr>`;}).join('');
+  return`<div class="tiny" style="margin:0 0 8px">${L('東誠文件 | JIS 附屬書JA，紅字＝不同','Dokumen TCMW | Lampiran JA, merah = berbeda')}</div><div class="scroll"><table><thead><tr><th>mm</th><th>${L('公差','Toleransi')}</th>${[1,0].map(i=>`<th>${i}種 ${L('皮膜','Film')}</th><th>${i}種 ${L('最大外徑','OD maks')}</th><th>${i}種 (V)</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><div class="tiny">* = ${L('鋼珠法，其餘為扭絞法','metode bola baja, lainnya metode putar')}　– = ${L('未規定','tidak diatur')}</div>`;
+}
+function secMethod(u){
+  const o=jisOld(u,metal),std=u>2500,sop=u>=2400;
+  const row=(k,b,s)=>`<tr><th scope="row">${k}<small>${s}</small></th><td>${b===null?`<span class="c-gray">${L('無此尺寸','Tidak ada')}</span>`:tag(b)}</td></tr>`;
+  let h=`<table class="cmp"><tbody>
+  ${row(L('IEC 與 JIS 2025 本文','IEC dan JIS 2025 isi utama'),std,L('≤ 2.500 扭絞法，> 2.500 鋼珠法','≤ 2.500 putar, > 2.500 bola baja'))}
+  ${row(L('JIS 附屬書JA（1種／0種）','JIS Lampiran JA (1種/0種)'),jisNew(u,metal)?false:null,L('到 3.200 都用扭絞法','metode putar sampai 3.200'))}
+  ${row(L('東誠文件 2022','Dokumen TCMW 2022'),o?o.ball:null,L('≤ 2.2 扭絞法，> 2.2 鋼珠法','≤ 2.2 putar, > 2.2 bola baja'))}
+  ${row(L('東誠現場 SOP','SOP lapangan TCMW'),sop,L('< 2.400 扭絞法，≥ 2.400 鋼珠法','< 2.400 putar, ≥ 2.400 bola baja'))}</tbody></table>
+  <div class="tiny">${L('扭絞法測的是兩根線、兩層漆膜；鋼珠法只測一層漆膜，所以兩種方法的電壓標準不能互換。','Metode putar menguji dua kawat (dua lapis film); metode bola baja hanya satu lapis film. Karena itu batas tegangannya tidak bisa ditukar.')}</div>`;
+  if(sop&&!std)h+=`<div class="tiny warn">⚠ ${L('此尺寸現場用鋼珠法，但 IEC／JIS 的電壓值是扭絞法數值。鋼珠法結果低於表列值時，請改用扭絞法複測再判定。','Di lapangan ukuran ini memakai bola baja, tetapi nilai IEC/JIS adalah untuk metode putar. Jika hasil bola baja di bawah nilai tabel, uji ulang dengan metode putar sebelum memutuskan.')}</div>`;
+  if(sop&&std&&jisNew(u,metal))h+=`<div class="tiny warn">⚠ ${L('鋼珠法結果只能和 IEC／JIS 本文比較，不能和附屬書JA 的 6,300／4,350 V 比較。','Hasil bola baja hanya boleh dibandingkan dengan IEC/JIS isi utama, bukan dengan 6,300/4,350 V di Lampiran JA.')}</div>`;
+  if(o&&o.ball!==sop)h+=`<div class="tiny warn">⚠ ${L('東誠文件與現場 SOP 對這個尺寸的測法不一致。','Dokumen TCMW dan SOP lapangan berbeda metode untuk ukuran ini.')}</div>`;
+  return h;
+}
+function secStd(){
+  const cu=metal==='CU',rows=cu?[
+   ['IEC 60317-0-1','2013 + AMD1:2019',L('漆包圓銅線','Kawat tembaga bulat'),L('⚠ 2026-08 已有 AMD2，尚未購入','⚠ AMD2 terbit 2026-08, belum dibeli')],
+   ['JIS C 3215-0-1','2025',L('漆包圓銅線','Kawat tembaga bulat'),L('最新版；數值取自公開草案','Terbaru; nilai dari draf publik')]]:[
+   ['IEC 60317-0-3','2024',L('漆包圓鋁線','Kawat aluminium bulat'),L('最新版','Terbaru')],
+   ['JIS C 3215-0-3','2025',L('漆包圓鋁線','Kawat aluminium bulat'),L('最新版；數值取自公開草案','Terbaru; nilai dari draf publik')]];
+  rows.push(['IEC 60851-5','2026',L('耐電壓測法','Metode uji tegangan'),L('最新版','Terbaru')],
+   ['JIS C 3216-5','2011',L('耐電壓測法','Metode uji tegangan'),L('⚠ 現行版為 2019，尚未購入','⚠ Edisi berlaku 2019, belum dibeli')]);
+  return`<table class="cmp"><thead><tr><th scope="col">${L('標準','Standar')}</th><th scope="col">${L('年份','Tahun')}</th><th scope="col">${L('狀態','Status')}</th></tr></thead><tbody>${rows.map(x=>`<tr><th scope="row"><b>${x[0]}</b><small>${x[2]}</small></th><td>${x[1]}</td><td style="font-weight:400;font-size:15px">${x[3]}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+const ERA=n=>n?`<span class="era era-new">${L('新版 JIS','JIS baru')}</span>`:`<span class="era era-old">${L('舊版 JIS','JIS lama')}</span>`;
+function secLog(){
+  const li=[
+   ['登入安全：原始碼不再存放密碼明碼，密碼沒有改變','Keamanan login: kata sandi tidak lagi tertulis di kode sumber; kata sandi tidak berubah'],
+   ['重新排版：字體放大，先選標準再看範圍，說明和計算方式點開才顯示','Tata letak baru: huruf lebih besar, pilih standar dulu lalu lihat rentangnya; penjelasan dan cara hitung dibuka bila perlu'],
+   ['每個尺寸標示「表列值」或「推算值」；推算值附上參考尺寸、公式和計算過程','Setiap ukuran ditandai 「Nilai tabel」 atau 「Hasil hitungan」; hasil hitungan disertai ukuran acuan, rumus dan langkah hitung'],
+   ['新增「JIS 為什麼沒有 Grade 0」：每個尺寸標示舊版「種」與新版 Grade 的厚度順序，並說明由來','Ditambah 「Mengapa JIS tidak punya Grade 0」: urutan tebal 種 lama dan Grade baru untuk setiap ukuran, beserta asal-usulnya'],
+   ['JIS 2025 Grade 1 改為本文數值。例 2.400 mm：外徑 2.417～2.478、雙側皮膜 0.042、2,700 V','JIS 2025 Grade 1 memakai nilai isi utama. Contoh 2.400 mm: diameter 2.417～2.478, film total 0.042, 2,700 V'],
+   ['新增 JIS 2025 Grade 2、Grade 3；JIS 2025 本文沒有 Grade 0','Ditambah JIS 2025 Grade 2 dan 3; isi utama JIS 2025 tidak memiliki Grade 0'],
+   ['舊的 JIS Grade 1／0 改稱 1種／0種，移到「JIS 舊版」','JIS Grade 1/0 lama kini disebut 1種/0種, dipindah ke 「JIS lama」'],
+   ['標示標準規定的測法：≤ 2.500 mm 扭絞法，> 2.500 mm 鋼珠法','Metode menurut standar ditampilkan: ≤ 2.500 mm metode putar, > 2.500 mm bola baja'],
+   ['新增裸線直徑範圍（最小～最大）','Ditambah rentang diameter kawat telanjang (min～maks)'],
+   ['每區標示標準名稱、年份、表號、頁碼','Setiap bagian menampilkan nama standar, tahun, nomor tabel, halaman']];
+  return`<ol class="log">${li.map(x=>`<li>${L(x[0],x[1])}</li>`).join('')}</ol>`;
+}
+let std='jis';
+const $=i=>document.getElementById(i);
+function setLang(l){
+  lang=l;document.documentElement.lang=l==='zh'?'zh-TW':'id';
+  try{localStorage.setItem('tc_lang',l)}catch(e){}
+  ['zh','id'].forEach(x=>{$('btn-'+x).className=x===l?'on':'';$('btn-'+x).setAttribute('aria-pressed',x===l)});
+  $('t-h1').textContent=L('漆膜厚度查詢','Pencarian Tebal Film');
+  $('t-sub').textContent=L('PT. Tongcheng 東誠・漆包圓線','PT. Tongcheng・Kawat enamel bulat');
+  $('lbl-dia').textContent=L('裸線直徑','Diameter kawat telanjang');
+  $('lbl-type').textContent=L('材質','Material');
+  $('btn-cu').textContent=L('銅線 CU','Tembaga CU');$('btn-al').textContent=L('鋁線 AL','Aluminium AL');
+  $('lbl-search').textContent=L('查詢','Cari');
+  $('t-foot').innerHTML=L('漆膜厚度查詢系統 v9.3（2026-12-30）<br>可查 0.450～5.000 mm 圓線','Sistem tebal film v9.3 (2026-12-30)<br>Kawat bulat 0.450～5.000 mm');
+  lookup();
+}
+function setMetal(m){metal=m;['CU','AL'].forEach(x=>{const b=$('btn-'+x.toLowerCase());b.className=x===m?'on':'';b.setAttribute('aria-pressed',x===m)});lookup();}
+function setStd(x){std=x;lookup();}
+const tag=ball=>ball?`<span class="method-tag method-ball">${L('鋼珠法','Bola baja')}</span>`:`<span class="method-tag method-twist">${L('扭絞法','Metode putar')}</span>`;
+const volt=v=>v.toLocaleString('en-US')+' V';
+const rng=(a,b)=>`${mm(a)} –<br>${mm(b)}`;
+const T_BARE=()=>L('裸線直徑','Diameter kawat telanjang'),T_OD=()=>L('完成外徑','Diameter luar jadi'),
+ T_FS=()=>L('最小皮膜（單側）','Film min (per sisi)'),T_FT=()=>L('最小皮膜（雙側）','Film min (total)'),
+ T_BV=()=>L('最小破壞電壓','Tegangan tembus min'),
+ T_FILE=()=>metal==='CU'?L('漆包圓銅線翻譯檔','File terjemahan kawat tembaga bulat'):L('漆包鋁線翻譯檔','File terjemahan kawat aluminium'),
+ PG=(n)=>L(`第 ${n} 頁`,`hal. ${n}`);
+const row=(t,b,open)=>`<details class="row"${open?' open':''}><summary>${t}</summary><div class="in">${b}</div></details>`;
+const src=a=>`${row(L('數值出自哪一頁？','Dari halaman mana nilai ini?'),`<div class="src">${a.map(x=>`<div>${x}</div>`).join('')}</div>`)}`;
+const warn=t=>`<div class="warnbox">${t}</div>`;
+// 裸線、測法、是否為表列值
+function infoList(u,tol,ball,badge,note){
+  return`<dl class="info"><div><dt>${T_BARE()}</dt><dd style="white-space:nowrap">${mm(u-tol)} – ${mm(u+tol)}<small>± ${mm(tol)} mm</small></dd></div>
+  <div><dt>${L('耐電壓測法','Metode uji tegangan')}</dt><dd>${ball===null?L('未規定','Tidak diatur'):tag(ball)}</dd></div>
+  <div><dt>${L('數值來源','Asal nilai')}</dt><dd>${badge}${note?`<small>${note}</small>`:''}</dd></div></dl>`;
+}
+// c:{name,sub,min,max,film,volt}
+const cards=a=>`<div class="gs n${a.length}">${a.map(c=>`<section class="g"><header><h3>${c.name}</h3><span>${c.sub}</span></header>
+  <div class="k">${T_OD()} mm</div><div class="big">${mm(c.min)} – ${mm(c.max)}</div>
+  <dl class="pair"><div><dt>${T_FT()}</dt><dd>≥ ${mm(c.film)}<small>${L('單側','per sisi')} ≥ ${mm4(c.film/2)}</small></dd></div><div><dt>${T_BV()}</dt><dd>${c.volt?volt(c.volt):`<small>${L('未規定','Tidak diatur')}</small>`}<small>&nbsp;</small></dd></div></dl></section>`).join('')}</div>`;
+const g3=(u,s)=>cards([0,1,2].map(i=>({name:'Grade '+(i+1),sub:[L('薄','Tipis'),L('中','Sedang'),L('厚','Tebal')][i],min:u-s.tol+s.inc[i],max:s.od[i],film:s.inc[i],volt:s.bdv.v[i]})));
+const from=x=>L(`用 ${x[1]} mm 推算`,`dihitung dari ${x[1]} mm`);
+const calcRow=(u,o)=>row(L('這個尺寸怎麼推算？','Bagaimana ukuran ini dihitung?'),calcBox(u,o));
+
+function secIEC(u){
+  const s=iecSpec(u,metal),cu=metal==='CU',r40=!!exact(IEC40,u),der=s.derived,sn=cu?'IEC 60317-0-1:2013+AMD1:2019':'IEC 60317-0-3:2024';
+  const dim=r40?L('表 A.1','Tabel A.1')+`（${T_FILE()} ${PG(cu?32:26)}）`:L('表 1','Tabel 1')+`（${T_FILE()} ${PG(15)}）`;
+  const bt=u>2500?(cu?[12,28]:[7,22]):cu?(exact(BDV40CU,s.vref)?[11,28]:[10,27]):[6,22];
+  let h=infoList(u,s.tol,s.bdv.ball,der?BS.cal():BS.tab(),der?from([mm(u),mm(s.ref)]):sn);
+  if(der)h+=warn(jisBody(u,metal)?L('IEC 表沒有這個尺寸。客戶指定 IEC 時才用，其他請看「JIS 新版」。','Tidak ada di tabel IEC. Pakai hanya bila pelanggan menentukan IEC; selain itu lihat 「JIS baru」.')
+    :L('標準沒有這個尺寸。接單前先跟客戶確認公差和最大外徑。','Tidak ada di standar. Konfirmasi toleransi dan diameter luar maks ke pelanggan.'));
+  h+=g3(u,s);
+  if(!cu&&u===850)h+=`<div class="tiny">${L('IEC 鋁線表印 0.930（銅線表與 JIS 為 0.939），此處照鋁線原文。','Tabel IEC aluminium tercetak 0.930 (tembaga dan JIS 0.939); di sini mengikuti teks asli.')}</div>`;
+  if(der)h+=calcRow(u,{std:sn,ref:s.ref,tol:s.tol,film:s.inc,names:['Grade 1','Grade 2','Grade 3'],refOd:s.refOd,od:s.od,
+    filmStd:cu?`IEC 60317-0-1 §4.3.3${L('：用表 1 下一個較大尺寸的皮膜',': film ukuran berikutnya yang lebih besar di Tabel 1')}`:`IEC 60317-0-3 §4.1${L('：用下一個較大尺寸的皮膜',': film ukuran berikutnya yang lebih besar')}`,
+    voltStd:true,volt:voltTxt(u,s,`${cu?'IEC 60317-0-1':'IEC 60317-0-3'} §13`)});
+  h+=src([`${L('尺寸、皮膜：','Dimensi & film: ')}${sn} ${dim}`,`${L('電壓：','Tegangan: ')}${L('表 ','Tabel ')}${bt[0]}（${PG(bt[1])}）`,`${L('測法：','Metode: ')}IEC 60851-5:2026 §${s.bdv.ball?'5.5':'5.4'}`].concat(cu?[L('IEC 60317-0-1 已於 2026-08 發行第 2 號修正案，公司尚未持有，本頁未納入。','IEC 60317-0-1 Amandemen 2 terbit 2026-08; perusahaan belum memilikinya, belum dimasukkan di sini.')]:[]));
+  return h;
+}
+function secJIS(u){
+  const b=jisBody(u,metal),s=b||jisCalc(u,metal),cu=metal==='CU',sn=cu?'JIS C 3215-0-1:2025':'JIS C 3215-0-3:2025',ru=b?u:s.ref;
+  const dim=!b||s.t1?`${L('表 1','Tabel 1')}（${T_FILE()} ${PG(cu?(ru<850?56:57):(ru<800?76:77))}）`:`${L('表 A.1','Tabel A.1')}（${T_FILE()} ${PG(cu?71:84)}）`;
+  const bt=u>2500?(cu?12:7):cu?(exact(BDV40CU,iecSpec(u,metal).vref)?11:10):6;
+  let h=infoList(u,s.tol,s.bdv.ball,b?BS.tab():BS.cal(),b?sn:from([mm(u),mm(s.ref)]));
+  if(!b)h+=warn(L('標準沒有這個尺寸。接單前先跟客戶確認公差和最大外徑。','Tidak ada di standar. Konfirmasi toleransi dan diameter luar maks ke pelanggan.'));
+  if(JDOUBT[u])h+=warn(`${L('草案印的最大外徑與規律不符，疑似誤植；推算值：','Diameter luar maks di draf tidak sesuai pola, kemungkinan salah cetak; hasil hitungan: ')}${JDOUBT[u]}`);
+  h+=g3(u,s);
+  if(!b)h+=calcRow(u,{std:sn,ref:s.ref,tol:s.tol,film:s.inc,names:['Grade 1','Grade 2','Grade 3'],refOd:s.refOd,od:s.od,
+    filmStd:cu?`JIS C 3215-0-1 §4.3.3${L('：用較大尺寸的皮膜',': film ukuran yang lebih besar')}`:'',filmNote:L('JIS C 3215-0-3（鋁線）沒有寫這條規則，比照 IEC 60317-0-3 §4.1。','JIS C 3215-0-3 (aluminium) tidak memuat aturan ini; mengikuti IEC 60317-0-3 §4.1.'),
+    voltStd:true,volt:voltTxt(u,s,`${cu?'JIS C 3215-0-1':'JIS C 3215-0-3'} §13`)});
+  return h+src([`${L('尺寸、皮膜：','Dimensi & film: ')}${sn} ${dim}`,`${L('電壓：','Tegangan: ')}${L('表 ','Tabel ')}${bt}（${PG(cu?67:81)}）`,`${L('測法：','Metode: ')}JIS C 3216-5:2011 ${s.bdv.ball?'4.5':'4.4'}`]);
+}
+function secJA(u){
+  const o=jisOld(u,metal),n=jisNew(u,metal),jc=jaCalc(u,metal),cu=metal==='CU',sn=cu?'JIS C 3215-0-1:2025':'JIS C 3215-0-3:2025',doc=cu?'TCMW/STD/QC/006 Rev.08':'TCMW/STD/QC/001 Rev.05';
+  const s=n||jc||o,use=n?'n':jc?'c':'o';
+  let h=warn(L('客戶同意才能用舊版。','Versi lama hanya dipakai bila pelanggan setuju.'));
+  if(!s)return h+`<div class="no-data">${L('舊版 JIS 只到 3.200 mm，東誠文件也沒有這個尺寸。','JIS lama hanya sampai 3.200 mm, dan dokumen TCMW juga tidak memuat ukuran ini.')}</div>`;
+  h+=infoList(u,s.tol,s.bdv?s.ball:null,use==='n'?BS.tab():use==='c'?BS.cal():`<span class="bs bs-no">${L('東誠文件','Dokumen TCMW')}</span>`,use==='n'?sn+' '+L('附屬書JA','Lampiran JA'):use==='c'?from([mm(u),mm(jc.ref)]):doc);
+  h+=cards([1,0].map(g=>({name:g+'種',sub:(g?L('較薄','Lebih tipis'):L('較厚','Lebih tebal'))+L('・以前叫 JIS Grade ','・dulu JIS Grade ')+g,min:u-s.tol+s.film[g]*2,max:s.od[g],film:s.film[g]*2,volt:s.bdv&&s.bdv[g]})));
+  if(use==='c')h+=calcRow(u,{std:sn+' '+L('附屬書JA','Lampiran JA'),ref:jc.ref,tol:jc.tol,film:[jc.film[1]*2,jc.film[0]*2],names:['1種','0種'],refOd:[jc.refOd[1],jc.refOd[0]],od:[jc.od[1],jc.od[0]],
+    filmStd:'',filmNote:L('附屬書JA 沒有規定中間尺寸怎麼算，這裡比照 Grade 的規則，只供參考。','Lampiran JA tidak mengatur ukuran antara; di sini mengikuti aturan Grade, hanya sebagai referensi.'),
+    voltStd:false,volt:L(`比照 ${mm(jc.ref)} mm（扭絞法）`,`Mengikuti ${mm(jc.ref)} mm (metode putar)`)+`<div>1種：${volt(jc.bdv[1])}</div><div>0種：${volt(jc.bdv[0])}</div>`});
+  if(o&&use!=='o'){
+    const t=g=>{const r=(k,f)=>{const a=f(o),b=f(s),c=a!==b;return`<tr class="${c?'chg':''}"><th scope="row">${k}</th><td>${a}</td><td>${b}</td></tr>`;};
+      return`<h4>${g}種</h4><table class="cmp"><thead><tr><th scope="col">mm</th><th scope="col">${L('東誠文件 2022','Dokumen TCMW 2022')}</th><th scope="col">${n?L('JIS 附屬書JA','JIS Lampiran JA'):L('推算值','Hasil hitungan')}</th></tr></thead><tbody>
+      ${r(L('裸線公差','Toleransi'),x=>'± '+mm(x.tol))}${r(T_OD(),x=>rng(u-x.tol+x.film[g]*2,x.od[g]))}${r(T_FT(),x=>'≥ '+mm(x.film[g]*2))}${r(T_BV(),x=>x.bdv?`${volt(x.bdv[g])}<br>${tag(x.ball)}`:`<span class="c-gray">${L('未規定','Tidak diatur')}</span>`)}</tbody></table>`;};
+    h+=row(L('東誠文件 2022 有什麼不同？','Apa bedanya dengan dokumen TCMW 2022?'),t(1)+t(0)+`<div class="tiny">${L('紅字＝和東誠文件不同','Merah = berbeda dari dokumen TCMW')}</div>`+(u===2300?`<div class="tiny">${L('東誠文件 0種 最大外徑寫 2.486，JIS 為 2.468，東誠文件疑似筆誤。','Dokumen TCMW 0種 tertulis 2.486, JIS 2.468; kemungkinan salah ketik di dokumen TCMW.')}</div>`:''));
+  }
+  const pd=cu?(u<1400?'1/9':u<=3000?'2/9':'3/9'):(u<1400?'1/7':'2/7'),r=n?u:jc?jc.ref:0;
+  return h+src([r?`JIS：${sn} ${L('表 JA.1','Tabel JA.1')}（${T_FILE()} ${PG(cu?79:(r<2300?89:90))}）`:'',r?`${L('電壓：','Tegangan: ')}${L('表 ','Tabel ')}${cu?'JA.4':'JA.2'}（${PG(cu?(r<2200?82:83):91)}）`:'',r?`${L('測法：','Metode: ')}JIS C 3216-5:2011 JA.4.2 b)`:'',
+    o?`${L('東誠：','TCMW: ')}${doc}，${L('尺寸 ','dimensi ')}${PG(pd)}，${L('電壓 ','tegangan ')}${PG(cu?'3/9':'3/7')}`:''].filter(Boolean));
+}
+function secRank(u){
+  const x=jisBody(u,metal)||jisCalc(u,metal),n=jisNew(u,metal)||jaCalc(u,metal),a=x.inc.map((f,k)=>[f,'Grade '+(k+1),0]);
+  if(n)n.film.forEach((f,k)=>a.push([f*2,k+'種',1]));
+  a.sort((p,q)=>p[0]-q[0]);const m=a[a.length-1][0];
+  return`<div><div class="lg"><span><b></b>${L('新版 JIS、IEC','JIS baru, IEC')}</span>${n?`<span><b class="o"></b>${L('舊版 JIS','JIS lama')}</span>`:''}</div>
+  ${a.map(q=>`<div class="rk${q[2]?' o':''}"><span>${q[1]}</span><i style="width:${Math.round(100*q[0]/m)}%"></i><span>${mm(q[0])}</span></div>`).join('')}
+  <div class="tiny">${mm(u)} mm，${T_FT()}，mm</div><div class="tiny warn">${L('1種 不等於 Grade 1，0種 也不是 Grade 0。','1種 tidak sama dengan Grade 1, dan 0種 bukan Grade 0.')}</div></div>`;
+}
+function secHist(){
+  const al=metal==='AL';
+  return`<table class="cmp"><thead><tr><th scope="col"></th><th scope="col">${L('舊版 JIS','JIS lama')}<small>JIS C 3202</small></th><th scope="col">${L('新版 JIS','JIS baru')}<small>JIS C 3215</small></th></tr></thead><tbody>
+  <tr><th scope="row">${L('叫法','Sebutan')}</th><td>種${L('','<small>= kelas (shu)</small>')}</td><td>Grade</td></tr>
+  <tr><th scope="row">${L('等級','Kelas')} ${metal}</th><td>${al?'0種、1種':'0種、1種<br>2種、3種'}</td><td>Grade 1、2、3</td></tr>
+  <tr><th scope="row">${L('哪個最厚','Paling tebal')}</th><td>0種</td><td>Grade 3</td></tr>
+  <tr><th scope="row">${L('和 IEC 一樣嗎','Sama dengan IEC?')}</th><td>${L('不一樣','Tidak')}</td><td>${L('一樣','Ya')}</td></tr></tbody></table>
+  <div class="hist" style="margin-top:16px">
+  <p><b>1994　JIS C 3202</b>${L('用 0種、1種、2種、3種，數字越小越厚。','Memakai 0種, 1種, 2種, 3種. Angka kecil = lebih tebal.')}</p>
+  <p><b>2014　JIS C 3215</b>${L('為了和 IEC 一致，正文用 Grade 1、2、3，數字越大越厚。舊的「種」移到附屬書JA，JIS C 3202 之後廢止。','Agar sama dengan IEC, isi utama memakai Grade 1, 2, 3. Angka besar = lebih tebal. 種 dipindah ke Lampiran JA, lalu JIS C 3202 dicabut.')}</p>
+  <p><b>2025　JIS C 3215 ${L('（現行版）','(edisi berlaku)')}</b>${L('正文一樣是 Grade 1、2、3。附屬書JA 仍保留「種」當過渡，買賣雙方同意才能用。','Isi utama tetap Grade 1, 2, 3. Lampiran JA masih memuat 種 sebagai masa peralihan, hanya bila disepakati pembeli dan pemasok.')}</p>
+  <p><b>${L('東誠','TCMW')}</b>${L('以前把 0種、1種 寫成「JIS Grade 0、JIS Grade 1」，這是公司內部叫法。訂單只寫「JIS Grade 1」時，先問客戶是 1種 還是新版 Grade 1。','Dulu 0種 dan 1種 ditulis "JIS Grade 0" dan "JIS Grade 1"; itu sebutan internal. Jika pesanan hanya menulis "JIS Grade 1", tanyakan dulu ke pelanggan: 1種 atau Grade 1 baru.')}</p></div>
+  ${al?'':`<div class="tiny">${L('舊版 JIS 銅線的 2種（≤ 1.000 mm）和 3種（≤ 0.600 mm）更薄，本系統沒有列出數值。','Untuk tembaga, 2種 (≤ 1.000 mm) dan 3種 (≤ 0.600 mm) lebih tipis lagi; nilainya tidak ditampilkan di sistem ini.')}</div>`}`;
+}
+function lookup(){
+  const u=Math.round(parseFloat($('dia').value)*1000),el=$('results'),al=metal==='AL';
+  el.style.display='block';
+  if(!(u>=450&&u<=5000)){el.innerHTML=`<div class="no-data">${L('請輸入 0.450～5.000 mm','Masukkan 0.450～5.000 mm')}</div>`;return;}
+  const tabs=[['jis',L('JIS 新版','JIS baru'),'Grade 1・2・3'],['iec','IEC','Grade 1・2・3'],['old',L('JIS 舊版','JIS lama'),'1種・0種']];
+  const s=std==='iec'?iecSpec(u,metal):std==='jis'?(jisBody(u,metal)||jisCalc(u,metal)):null;
+  let h=`<div class="hero"><h2>${mm(u)} mm ${al?L('鋁線','Aluminium'):L('銅線','Tembaga')}</h2><p>${L('訂單寫哪一個標準？','Standar apa yang tertulis di pesanan?')}</p></div>
+  <div class="seg">${tabs.map(t=>`<button class="${std===t[0]?'on':''}" aria-pressed="${std===t[0]}" onclick="setStd('${t[0]}')">${t[1]}<small>${t[2]}</small></button>`).join('')}</div>`;
+  h+=std==='iec'?secIEC(u):std==='jis'?secJIS(u):secJA(u);
+  if(s&&u>=2400&&u<=2500)h+=row('⚠ '+L('現場用鋼珠法時怎麼判定電壓？','Jika diuji dengan bola baja, bagaimana menilainya?'),L('現場 SOP 這個尺寸用鋼珠法，但標準的電壓是扭絞法數值。鋼珠法低於標準值時，請用扭絞法複測再判定。','SOP lapangan memakai bola baja untuk ukuran ini, tetapi nilai standar adalah untuk metode putar. Jika hasil bola baja di bawah nilai standar, uji ulang dengan metode putar.'));
+  if(std==='old'&&u>=2400&&jisNew(u,metal))h+=row('⚠ '+L('現場用鋼珠法時怎麼判定電壓？','Jika diuji dengan bola baja, bagaimana menilainya?'),L('舊版的電壓是扭絞法數值。現場這個尺寸用鋼珠法，結果不能直接比較。','Nilai tegangan versi lama adalah untuk metode putar. Di lapangan ukuran ini memakai bola baja, hasilnya tidak bisa langsung dibandingkan.'));
+  h+=`<h2 class="sec">${L('不清楚？點開看','Kurang jelas? Buka di sini')}</h2>`
+   +row(L('各等級由薄到厚','Urutan kelas dari tipis ke tebal'),secRank(u))
+   +row(L('JIS 為什麼沒有 Grade 0？','Mengapa JIS tidak punya Grade 0?'),secHist())
+   +row(L('耐電壓：扭絞法和鋼珠法','Uji tegangan: metode putar dan bola baja'),secMethod(u))
+   +row(L('使用哪些標準？','Standar yang dipakai'),secStd())
+   +row(L('舊版 JIS 全部尺寸','Semua ukuran JIS lama')+`（${metal}）`,fullTable());
+  if(al&&u===2400)h+=row(L('東誠實測：軸子 A00082','Hasil aktual TCMW: Bobbin A00082'),`<table class="cmp"><tbody>
+   <tr><th scope="row">${T_OD()}</th><td>2.486 mm<small>IEC Grade 2：2.454 – 2.518 ✓</small></td></tr><tr><th scope="row">${L('皮膜（雙側）','Film (total)')}</th><td>0.080 mm<small>IEC Grade 2 ≥ 0.079 ✓　1種 ≥ 0.066 ✓</small></td></tr>
+   <tr><th scope="row">${T_BV()}</th><td>5,056 V<small>${L('測法未記錄','metode tidak tercatat')}</small></td></tr><tr><th scope="row">${L('針孔（壓扁法）','Pinhole (metode flat)')}</th><td>2<small>${L('東誠 1種 ≤ 3 ✓','TCMW 1種 ≤ 3 ✓')}</small></td></tr></tbody></table>`);
+  h+=row(L('v9.3 修改內容','Perubahan v9.3'),secLog());
+  h+=row(L('JIS 數值的來源','Asal nilai JIS'),`<div>${L('JIS 2025 的數值取自日本規格協會（JSA）公開草案；正式版（2025-11-20）購入後須再核對。頁碼是「2026最新標準」資料夾內翻譯檔的 PDF 頁碼。','Nilai JIS 2025 diambil dari draf publik JSA; cocokkan lagi setelah edisi resmi (2025-11-20) dibeli. Nomor halaman = halaman PDF file terjemahan di folder 「2026最新標準」.')}</div>`);
+  el.innerHTML=h;
+}
+$('dia').addEventListener('keydown',e=>{if(e.key==='Enter'){lookup();e.target.blur();}});
+let sl='zh';try{sl=localStorage.getItem('tc_lang')||'zh'}catch(e){}
+setLang(sl==='id'?'id':'zh');
+</script>
+</body>
+</html>

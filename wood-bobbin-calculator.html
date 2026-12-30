@@ -1,0 +1,482 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TCMW 木軸容量計算器 v3 | Kalkulator Bobin Kayu</title>
+<style>
+:root{--bg:#f5f5f7;--ink:#1d1d1f;--mut:#6e6e73;--blue:#0071e3;--green:#248a3d;--orange:#e8890c;--amber:#b25e09;--red:#d70015;--line:rgba(0,0,0,.08);--a:#0071e3;--b:#7d4fc9;--c:#0096a6;--d:#e03131}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Noto Sans TC","PingFang TC",sans-serif;background:radial-gradient(900px 500px at 15% -5%,#dceeff 0,transparent 55%),radial-gradient(800px 480px at 95% 0,#e3f6e8 0,transparent 50%),var(--bg);color:var(--ink);line-height:1.45}
+.wrap{max-width:1080px;margin:auto;padding:34px 18px 64px}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
+h1{font-size:clamp(30px,5vw,44px);letter-spacing:-.03em;line-height:1.08;margin:8px 0 6px}
+h1 .v{color:var(--mut);font-weight:600}
+.sub{color:var(--mut);font-size:17px;margin-bottom:22px}
+.tabs{position:sticky;top:12px;z-index:5;display:flex;background:rgba(232,232,237,.82);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);border:1px solid rgba(255,255,255,.7);border-radius:16px;padding:4px;gap:4px;margin:18px 0;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+.tabs button{flex:1;border:0;background:transparent;padding:15px 8px;border-radius:12px;font:inherit;font-size:17px;font-weight:650;cursor:pointer;color:var(--ink);min-height:54px}
+.tabs button small{display:block;font-size:12px;font-weight:500;color:var(--mut)}
+.tabs button.on{background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.14)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.wrap{padding:24px 14px 52px}}
+.card{background:rgba(255,255,255,.78);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);border:1px solid rgba(255,255,255,.85);border-radius:26px;padding:24px;box-shadow:0 10px 36px rgba(0,0,0,.07)}
+.card.green{box-shadow:inset 0 4px 0 var(--green),0 10px 36px rgba(0,0,0,.07)}
+.card.blue{box-shadow:inset 0 4px 0 var(--blue),0 10px 36px rgba(0,0,0,.07)}
+.card.purple{box-shadow:inset 0 4px 0 #7d4fc9,0 10px 36px rgba(0,0,0,.07);margin-top:18px}
+.card.orange{box-shadow:inset 0 4px 0 var(--orange),0 10px 36px rgba(0,0,0,.07);margin-top:18px}
+h2{font-size:22px;letter-spacing:-.01em;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
+h2 .id{font-size:14px;color:var(--mut);font-weight:500}
+label{display:block;font-size:15px;font-weight:650;margin:16px 0 7px}
+label span{display:block;color:var(--mut);font-weight:450;font-size:13px;margin-top:1px}
+input,select{width:100%;min-height:56px;padding:13px 15px;border:1.5px solid var(--line);border-radius:15px;font:inherit;font-size:19px;background:rgba(255,255,255,.92);color:var(--ink)}
+input:focus,select:focus{outline:4px solid rgba(0,113,227,.22);border-color:var(--blue)}
+input.mA{border-left:7px solid var(--a)}input.mB{border-left:7px solid var(--b)}input.mC{border-left:7px solid var(--c)}input.mD{border-left:7px solid var(--d)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+@media(max-width:430px){.row{grid-template-columns:1fr}}
+.note{font-size:13.5px;color:var(--mut);line-height:1.6}
+.unit{font-size:15px;color:var(--mut)}
+.result-flex{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.ringwrap{position:relative;width:190px;height:190px;flex:none;margin:auto}
+.ringwrap svg{width:190px;height:190px;transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:#e8e8ed;stroke-width:17}
+.ring-fg{fill:none;stroke:var(--green);stroke-width:17;stroke-linecap:round;transition:stroke-dashoffset .3s,stroke .3s}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ring-center b{font-size:42px;letter-spacing:-.03em;line-height:1}
+.ring-center small{color:var(--mut);font-size:13px;margin-top:5px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;min-width:min(100%,320px)}
+.kpi{background:rgba(245,245,247,.9);border-radius:18px;padding:16px}
+.kpi b{font-size:25px;display:block;margin-top:5px;letter-spacing:-.02em}
+.kpi small{color:var(--mut);font-size:13px}
+.bar{height:20px;background:#e8e8ed;border-radius:99px;overflow:hidden;margin:12px 0}
+.fill{height:100%;width:0;background:var(--green);transition:.25s;border-radius:99px}
+.verdict{font-size:clamp(20px,3.4vw,26px);font-weight:750;padding:18px;border-radius:18px;background:#eaf7ee;color:var(--green);text-align:center;margin-top:14px}
+.verdict.warn{background:#fff4e5;color:var(--amber)}.verdict.over{background:#ffecec;color:var(--red)}
+.hidden{display:none}
+.diagram{width:100%;height:auto;background:linear-gradient(180deg,#fbfdff,#f2f8ff);border-radius:18px;padding:6px}
+details{margin-top:16px}summary{cursor:pointer;font-weight:650;min-height:44px;padding:10px 0}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{font-size:13px;font-weight:650;padding:7px 11px;border-radius:99px;background:#fff;border:1.5px solid var(--line)}
+.chip i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.seg{display:flex;background:#e8e8ed;border-radius:14px;padding:4px;gap:4px}.seg button{flex:1;border:0;background:transparent;padding:13px;border-radius:11px;font:inherit;font-weight:650;cursor:pointer;min-height:52px}.seg button.on{background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.14)}
+footer{margin-top:20px}
+input,select,button{pointer-events:auto!important;position:relative;z-index:2;touch-action:manipulation;-webkit-user-select:text!important;user-select:text!important;opacity:1!important}
+input,select{min-height:60px;font-size:20px;cursor:text}
+select,button{cursor:pointer}
+label{cursor:pointer}
+.card{position:relative}
+.hint{background:#eaf3ff;border:1.5px solid #bcd8ff;color:#0b4f9c;border-radius:16px;padding:14px 16px;font-weight:650;margin:0 0 4px}
+
+
+#loginGate{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(900px 500px at 15% -5%,#dceeff 0,transparent 55%),radial-gradient(800px 480px at 95% 0,#e3f6e8 0,transparent 50%),#f5f5f7}
+.login-card{width:min(420px,100%);background:rgba(255,255,255,.82);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);border:1px solid rgba(255,255,255,.75);border-radius:28px;padding:34px 30px;box-shadow:0 24px 60px rgba(0,0,0,.14);text-align:left}
+.login-card .chip{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;color:#0071e3;background:#e8f3ff;border-radius:999px;padding:6px 12px;margin-bottom:16px}
+.login-card h2{margin:0 0 8px;font-size:28px;letter-spacing:-.02em}
+.login-card p.sub{margin:0 0 22px;color:#6e6e73;font-size:15px;line-height:1.6}
+.login-card input{width:100%;height:58px;border:1px solid rgba(0,0,0,.12);border-radius:16px;padding:0 16px;font:inherit;font-size:19px;background:#fff;margin-bottom:14px}
+.login-card button{width:100%;height:56px;border:0;border-radius:16px;background:#0071e3;color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer}
+#loginError{display:none;color:#d70015;font-size:14px;margin:-4px 0 14px}
+.login-hint{font-size:13px;color:#6e6e73;line-height:1.6;margin-top:18px}
+#appRoot{display:none}
+.role-bar{display:flex;justify-content:flex-end;margin-bottom:8px}
+.role-badge{background:rgba(255,255,255,.8);border:1px solid rgba(0,0,0,.08);border-radius:999px;padding:8px 14px;font-size:14px}
+.role-badge button{border:0;background:transparent;color:#0071e3;font:inherit;font-weight:700;cursor:pointer}
+</style></head><body>
+<div id="loginGate"><div class="login-card">
+<span class="chip">東誠 TCMW · Paper Bobbin</span>
+<h2>木軸容量計算器</h2>
+<p class="sub">請輸入登入密碼<br>Silakan masukkan password login</p>
+<input type="password" id="loginPass" placeholder="密碼 · Password" autocomplete="current-password">
+<p id="loginError">密碼錯誤，請重新輸入 · Password salah, coba lagi</p>
+<button id="loginBtn">登入 · Login</button>
+<p class="login-hint">員工請使用員工密碼登入。<br>Karyawan gunakan password karyawan untuk masuk.</p>
+</div></div>
+<div id="appRoot">
+<div class="wrap" style="padding-bottom:0"><div class="role-bar"><div class="role-badge">身份 Status：<b id="roleLabel">--</b> ｜ <button id="logoutBtn">登出 Logout</button></div></div></div>
+<main class="wrap">
+<div class="eyebrow">東誠 TCMW · 紙包木軸 · Bobin Kertas</div>
+<h1>木軸容量計算器 <span class="v">v3</span></h1>
+<div class="sub">Kalkulator Kapasitas Bobin Kayu<br>絞線與扁線 · 中文 ＋ Bahasa Indonesia</div>
+
+<div class="hint">👆 點白色數字框就可以修改數字，結果會即時重算。<br>Ketuk kotak angka putih untuk mengubah angka, hasil langsung dihitung ulang.</div>
+<div class="tabs" role="tablist">
+<button id="tabS" class="on" onclick="showTab('s')">絞線<small>Kawat Pilin (Strand)</small></button>
+<button id="tabF" onclick="showTab('f')">扁線<small>Kawat Pipih (Flat)</small></button>
+</div>
+
+<section id="panelS"><div class="grid">
+<div class="card green"><h2><span class="dot" style="background:var(--green)"></span>1. 絞線與包紙 <span class="id">Kawat Pilin &amp; Kertas Pembungkus</span></h2>
+<label>絞線規格<span>Ukuran kawat pilin (mm²)</span></label><select id="sSize" onchange="preset()">
+<option value="35">35 mm²（裸線直徑 ±7.6 mm / Diameter kawat telanjang）</option>
+<option value="50">50 mm²（裸線直徑 ±9.2 mm / Diameter kawat telanjang）</option>
+<option value="60">60 mm²（裸線直徑 ±10.9 mm / Diameter kawat telanjang）</option>
+<option value="70">70 mm²（裸線直徑 ±10.9 mm / Diameter kawat telanjang）</option>
+<option value="95">95 mm²（裸線直徑 ±14.0 mm / Diameter kawat telanjang）</option>
+<option value="120">120 mm²（裸線直徑 ±14.2 mm / Diameter kawat telanjang）</option>
+<option value="177" selected>177 mm²（裸線直徑 ±19.8 mm / Diameter kawat telanjang）</option>
+<option value="253">253 mm²（裸線直徑 ±23.6 mm / Diameter kawat telanjang）</option>
+<option value="315">315 mm²（裸線直徑 ±26.5 mm / Diameter kawat telanjang）</option>
+<option value="custom">自訂輸入 · Isi manual</option>
+</select>
+<div class="row"><div><label>截面積<span>Luas penampang kawat (mm²)</span></label><input id="sArea" type="number" inputmode="decimal" step="0.1" value="177"></div>
+<div><label>裸線直徑（包紙前）<span>Diameter kawat telanjang, sebelum dibungkus kertas (mm)</span></label><input id="sBare" type="number" inputmode="decimal" step="0.01" value="19.8"></div></div>
+<label>皺紋紙種類<span>Jenis kertas crepe (kertas pembungkus)</span></label><select id="sPaper" onchange="paperChange()">
+<option value="tup">🟢 綠色 TUP 0.711mm — Kertas crepe hijau TUP</option><option value="brown">🟤 咖啡色一般 0.55mm — Kertas crepe cokelat biasa</option></select>
+<div class="row"><div><label>包紙張數<span>Jumlah lembar kertas pembungkus</span></label><input id="sSheets" type="number" inputmode="decimal" step="0.5" value="12.5"></div>
+<div><label>每張紙有效厚度（徑向）<span>Tebal efektif tiap lembar kertas (mm)</span></label><input id="sEff" type="number" inputmode="decimal" step="0.001" value="0.520"></div></div>
+<p class="note">1/2 重疊包法：拉伸後單層約 0.265–0.269mm，重疊後每張徑向有效約 0.52mm。Excel 實測校準，兩種紙差異很小，可手動微調。<br>Pembungkus overlap 1/2: tebal efektif ±0,52 mm/lembar, dapat disesuaikan manual.</p>
+<label>要裝的長度<span>Panjang kawat yang akan digulung (m)</span></label><input id="sLen" type="number" inputmode="decimal" step="1" value="120">
+<details><summary>進階：紙重估計 · Pengaturan lanjutan: perkiraan berat kertas</summary>
+<label>每米紙重<span>Berat kertas per meter (kg/m) — perkiraan otomatis, dapat diubah</span></label><input id="sPaperKg" type="number" inputmode="decimal" step="0.001" value="0.43">
+<p class="note">依 Excel 淨重/米中位數減銅理論重估計；實際以秤重為準。<br>Estimasi dari data Excel; berat sebenarnya mengikuti timbangan.</p></details></div>
+
+<div class="card blue"><h2><span class="dot" style="background:var(--blue)"></span>2. 量木軸尺寸 <span class="id">Ukur Ukuran Bobin Kayu</span></h2>
+<svg class="diagram" viewBox="0 -22 560 272" role="img" aria-label="木軸量測示意圖 Diagram pengukuran bobin kayu">
+<defs>
+<marker id="arA" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0071e3"/></marker>
+<marker id="arB" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#7d4fc9"/></marker>
+<marker id="arD" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#e03131"/></marker>
+<pattern id="hatchD" width="9" height="9" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#ffe3e3"/><line x1="0" y1="0" x2="0" y2="9" stroke="#e03131" stroke-width="2.5"/></pattern>
+<marker id="arC" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0096a6"/></marker>
+</defs>
+<!-- D safety margin gap: wire stops below disc edge -->
+<rect x="118" y="24" width="324" height="28" fill="url(#hatchD)" stroke="#e03131" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="118" y="182" width="324" height="28" fill="url(#hatchD)" stroke="#e03131" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="250" y="43" text-anchor="middle" font-size="13.5" fill="#c92a2a" font-weight="800">D 安全邊距 · Margin aman（留空，不要裝線）</text>
+<line x1="418" y1="24" x2="418" y2="52" stroke="#e03131" stroke-width="3" marker-start="url(#arD)" marker-end="url(#arD)"/>
+<circle cx="418" cy="66" r="15" fill="#e03131"/><text x="418" y="72" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">D</text>
+<!-- wire winding -->
+<rect x="118" y="52" width="324" height="42" rx="6" fill="#a8dfb8"/>
+<rect x="118" y="140" width="324" height="42" rx="6" fill="#a8dfb8"/>
+<text x="280" y="78" text-anchor="middle" font-size="14" fill="#1c6b34" font-weight="700">線 Kawat yang digulung</text>
+<!-- centre core -->
+<rect x="118" y="94" width="324" height="46" fill="#e8cf9f"/>
+<text x="280" y="123" text-anchor="middle" font-size="14" fill="#7a5a22" font-weight="700">中間軸心 Inti tengah</text>
+<!-- side discs -->
+<rect x="94" y="24" width="24" height="186" rx="7" fill="#c89b6d" stroke="#a97c4f" stroke-width="2"/>
+<rect x="442" y="24" width="24" height="186" rx="7" fill="#c89b6d" stroke="#a97c4f" stroke-width="2"/>
+<text x="106" y="230" text-anchor="middle" font-size="13" fill="#7a5a22">圓盤 Piringan</text>
+<text x="454" y="230" text-anchor="middle" font-size="13" fill="#7a5a22">圓盤 Piringan</text>
+<!-- A disc diameter, left -->
+<line x1="58" y1="24" x2="58" y2="210" stroke="#0071e3" stroke-width="3" marker-start="url(#arA)" marker-end="url(#arA)"/>
+<line x1="58" y1="24" x2="94" y2="24" stroke="#0071e3" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="58" y1="210" x2="94" y2="210" stroke="#0071e3" stroke-width="1.5" stroke-dasharray="5 4"/>
+<circle cx="58" cy="117" r="17" fill="#0071e3"/><text x="58" y="124" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">A</text>
+<!-- B core diameter, right -->
+<line x1="502" y1="94" x2="502" y2="140" stroke="#7d4fc9" stroke-width="3" marker-start="url(#arB)" marker-end="url(#arB)"/>
+<line x1="442" y1="94" x2="502" y2="94" stroke="#7d4fc9" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="442" y1="140" x2="502" y2="140" stroke="#7d4fc9" stroke-width="1.5" stroke-dasharray="5 4"/>
+<circle cx="502" cy="72" r="17" fill="#7d4fc9"/><text x="502" y="79" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">B</text>
+<!-- C inner width, top -->
+<line x1="118" y1="14" x2="442" y2="14" stroke="#0096a6" stroke-width="3" marker-start="url(#arC)" marker-end="url(#arC)"/>
+<circle cx="280" cy="-4" r="17" fill="#0096a6"/><text x="280" y="3" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">C</text>
+</svg>
+<div class="legend">
+<span class="chip"><i style="background:var(--a)"></i>A 木軸圓盤直徑（兩邊圓盤的外徑） · Diameter piringan bobin kayu (piringan di kedua sisi)</span>
+<span class="chip"><i style="background:var(--b)"></i>B 軸心直徑（中間圓柱的外徑） · Diameter inti tengah</span>
+<span class="chip"><i style="background:var(--d)"></i>D 安全邊距（圓盤邊緣留空，紅色斜線區） · Margin aman dari tepi piringan (area arsir merah)</span>
+<span class="chip"><i style="background:var(--c)"></i>C 兩圓盤內側距離 · Jarak dalam antara dua piringan</span>
+</div>
+<p class="note"><b style="color:var(--a)">A</b> 量木軸兩邊圓盤的外徑（圓盤最大直徑）；<b style="color:var(--b)">B</b> 量中間軸心圓柱的外徑；<b style="color:var(--c)">C</b> 量兩邊圓盤<b>內側面</b>之間的距離（上圖青色箭頭，就是線可以放的寬度）。<b style="color:var(--d)">D</b> 是圓盤邊緣到線最外層的留空距離（圖中紅色斜線區），不要裝滿到邊。單位 mm，可用捲尺量 cm 後 ×10。<br>Ukur <b>A</b> diameter piringan bobin kayu (piringan di kedua sisi), <b>B</b> diameter inti tengah, <b>C</b> jarak dalam antara dua piringan. <b>D</b> margin aman dari tepi piringan (area arsir merah), jangan isi sampai tepi. Satuan mm (jika ukur cm, kalikan 10).</p>
+<div class="row"><div><label>A 木軸圓盤直徑（兩邊圓盤的外徑）<span>Diameter piringan bobin kayu, piringan di kedua sisi (mm)</span></label><input class="mA" id="bFlange" type="number" inputmode="decimal" value="800"></div>
+<div><label>B 軸心直徑（中間圓柱的外徑）<span>Diameter inti tengah (mm)</span></label><input class="mB" id="bBarrel" type="number" inputmode="decimal" value="300"></div></div>
+<label>C 兩圓盤內側距離（線可以放的寬度）<span>Jarak dalam antara dua piringan (mm)</span></label><input class="mC" id="bWidth" type="number" inputmode="decimal" value="500">
+<label>D 安全邊距（圓盤邊緣留空，不要裝滿到邊）<span>D Margin aman dari tepi piringan (mm)</span></label><input class="mD" id="bMargin" type="number" inputmode="decimal" value="30"></div>
+</div>
+
+<div class="card orange"><h2><span class="dot" style="background:var(--orange)"></span>3. 計算結果 <span class="id">Hasil Perhitungan</span></h2>
+<div class="result-flex">
+<div class="ringwrap">
+<svg viewBox="0 0 190 190"><circle class="ring-bg" cx="95" cy="95" r="78"/><circle class="ring-fg" id="rRing" cx="95" cy="95" r="78" stroke-dasharray="490.1" stroke-dashoffset="490.1"/></svg>
+<div class="ring-center"><b id="rPct">72.3%</b><small>裝滿比例<br>Tingkat pengisian bobin</small></div>
+</div>
+<div class="kpis">
+<div class="kpi"><small>包紙完成外徑 · Diameter luar setelah dibungkus kertas</small><b id="rOD">32.80 <span class=unit>mm</span></b></div>
+<div class="kpi"><small>總重量（銅＋紙）· Berat total (tembaga + kertas)</small><b id="rWt">240.6 <span class=unit>kg</span></b></div>
+<div class="kpi"><small>木軸可用空間體積 · Volume ruang bobin（1 立方米 m³ = 1000 公升 L）</small><b id="rCap">179.7 <span class=unit>公升 (L) = 0.180 立方米 (m³)</span></b></div>
+<div class="kpi"><small>最多可裝 · Maksimum yang dapat dimuat</small><b id="rMax">166 <span class=unit>m / 333 kg</span></b></div>
+</div></div>
+<div class="bar"><div class="fill" id="rBar"></div></div>
+<div class="verdict" id="rVerdict">✅ 裝得下 72.3% — Muat</div>
+<p class="note" id="rDetail"></p></div>
+<div class="card purple"><h2><span class="dot" style="background:#7d4fc9"></span>4. 反推：這個軸最多裝多少 <span class="id">Hitung Balik: Bobin Ini Muat Berapa Banyak</span></h2>
+<p class="note">給木軸 A/B/C/D ＋ 線規格，反推最多米數與公斤數；再輸入目標，判斷裝不裝得下、需要多大圓盤。<br>Dari ukuran bobin A/B/C/D + spesifikasi kawat, hitung maksimum meter &amp; kg, lalu cek target muat atau tidak.</p>
+<div class="kpis" style="margin-top:14px">
+<div class="kpi"><small>這個軸最多裝（米）· Maksimum panjang yang muat</small><b id="revMaxM">166 <span class=unit>m</span></b></div>
+<div class="kpi"><small>這個軸最多裝（公斤）· Maksimum berat yang muat</small><b id="revMaxKg">333 <span class=unit>kg</span></b></div>
+</div>
+<label>目標輸入方式<span>Pilih target: kilogram atau meter</span></label>
+<div class="seg"><button id="revBtnKg" class="on" onclick="setRevMode('kg')">目標公斤 · Target kg</button><button id="revBtnM" onclick="setRevMode('m')">目標米數 · Target meter</button></div>
+<label id="revTargetLabel">目標重量<span>Berat target (kg)</span></label><input id="revTarget" type="number" inputmode="decimal" step="1" value="300">
+<div class="kpis" style="margin-top:14px">
+<div class="kpi"><small>目標裝滿比例 · Tingkat pengisian target</small><b id="revPct">90.2%</b></div>
+<div class="kpi"><small>目標需要空間體積 · Volume ruang yang dibutuhkan target（1 立方米 m³ = 1000 公升 L）</small><b id="revNeedVol">162.1 <span class=unit>公升 (L) = 0.162 立方米 (m³)</span></b></div>
+<div class="kpi"><small>至少需要圓盤直徑 A · Diameter piringan minimum yang dibutuhkan</small><b id="revMinA">769 <span class=unit>mm</span></b></div>
+<div class="kpi"><small>換算目標 · Target dalam satuan lain</small><b id="revEquiv">150 m</b></div>
+</div>
+<div class="verdict warn" id="revVerdict">⚠️ 裝得下但很滿 90.2% — Muat tetapi sangat penuh</div>
+<p class="note">最小圓盤直徑已含 D 安全邊距；若現有 A 小於此值，請換更大的軸或分軸裝。<br>Diameter piringan minimum sudah termasuk margin aman D; jika A lebih kecil, pakai bobin lebih besar atau bagi ke beberapa bobin.</p></div></section>
+
+<section id="panelF" class="hidden"><div class="grid">
+<div class="card green"><h2><span class="dot" style="background:var(--green)"></span>1. 扁線 <span class="id">Kawat Pipih — perhitungan cara lama</span></h2>
+<label>材質<span>Bahan / Material</span></label><select id="fMat"><option value="0.0086">Cu 銅 · Tembaga</option><option value="0.002622">Al 鋁 · Aluminium</option></select>
+<div class="row"><div><label>裸線厚度（包紙前）<span>Tebal kawat telanjang, sebelum dibungkus (mm)</span></label><input id="fT" type="number" inputmode="decimal" step="0.001" value="1.6"></div>
+<div><label>裸線寬度（包紙前）<span>Lebar kawat telanjang, sebelum dibungkus (mm)</span></label><input id="fL" type="number" inputmode="decimal" step="0.001" value="8.5"></div></div>
+<div class="row"><div><label>包紙總厚度（單邊）<span>Tebal kertas total per sisi (mm)</span></label><input id="fPaper" type="number" inputmode="decimal" step="0.01" value="0.5"></div>
+<div><label>總重量<span>Berat total kawat (kg)</span></label><input id="fWt" type="number" inputmode="decimal" step="0.1" value="450"></div></div>
+<p class="note">原版常數：Cu 0.0086、Al 0.002622（kg/m per mm²）。長度＝重量÷（厚×寬×常數）。<br>Konstanta asli: Cu 0,0086 · Al 0,002622. Panjang = berat ÷ (tebal × lebar × konstanta).</p>
+</div>
+
+<div class="card blue"><h2><span class="dot" style="background:var(--blue)"></span>2. 量木軸尺寸 <span class="id">Ukur Ukuran Bobin Kayu</span></h2>
+<svg class="diagram" viewBox="0 -22 560 272" role="img" aria-label="木軸量測示意圖 Diagram pengukuran bobin kayu">
+<defs>
+<marker id="farA" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0071e3"/></marker>
+<marker id="farB" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#7d4fc9"/></marker>
+<marker id="farD" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#e03131"/></marker>
+<pattern id="fhatchD" width="9" height="9" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#ffe3e3"/><line x1="0" y1="0" x2="0" y2="9" stroke="#e03131" stroke-width="2.5"/></pattern>
+<marker id="farC" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0096a6"/></marker>
+</defs>
+<!-- D safety margin gap: wire stops below disc edge -->
+<rect x="118" y="24" width="324" height="28" fill="url(#fhatchD)" stroke="#e03131" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="118" y="182" width="324" height="28" fill="url(#fhatchD)" stroke="#e03131" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="250" y="43" text-anchor="middle" font-size="13.5" fill="#c92a2a" font-weight="800">D 安全邊距 · Margin aman（留空，不要裝線）</text>
+<line x1="418" y1="24" x2="418" y2="52" stroke="#e03131" stroke-width="3" marker-start="url(#farD)" marker-end="url(#farD)"/>
+<circle cx="418" cy="66" r="15" fill="#e03131"/><text x="418" y="72" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">D</text>
+<!-- wire winding -->
+<rect x="118" y="52" width="324" height="42" rx="6" fill="#a8dfb8"/>
+<rect x="118" y="140" width="324" height="42" rx="6" fill="#a8dfb8"/>
+<text x="280" y="78" text-anchor="middle" font-size="14" fill="#1c6b34" font-weight="700">線 Kawat yang digulung</text>
+<!-- centre core -->
+<rect x="118" y="94" width="324" height="46" fill="#e8cf9f"/>
+<text x="280" y="123" text-anchor="middle" font-size="14" fill="#7a5a22" font-weight="700">中間軸心 Inti tengah</text>
+<!-- side discs -->
+<rect x="94" y="24" width="24" height="186" rx="7" fill="#c89b6d" stroke="#a97c4f" stroke-width="2"/>
+<rect x="442" y="24" width="24" height="186" rx="7" fill="#c89b6d" stroke="#a97c4f" stroke-width="2"/>
+<text x="106" y="230" text-anchor="middle" font-size="13" fill="#7a5a22">圓盤 Piringan</text>
+<text x="454" y="230" text-anchor="middle" font-size="13" fill="#7a5a22">圓盤 Piringan</text>
+<!-- A disc diameter, left -->
+<line x1="58" y1="24" x2="58" y2="210" stroke="#0071e3" stroke-width="3" marker-start="url(#farA)" marker-end="url(#farA)"/>
+<line x1="58" y1="24" x2="94" y2="24" stroke="#0071e3" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="58" y1="210" x2="94" y2="210" stroke="#0071e3" stroke-width="1.5" stroke-dasharray="5 4"/>
+<circle cx="58" cy="117" r="17" fill="#0071e3"/><text x="58" y="124" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">A</text>
+<!-- B core diameter, right -->
+<line x1="502" y1="94" x2="502" y2="140" stroke="#7d4fc9" stroke-width="3" marker-start="url(#farB)" marker-end="url(#farB)"/>
+<line x1="442" y1="94" x2="502" y2="94" stroke="#7d4fc9" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="442" y1="140" x2="502" y2="140" stroke="#7d4fc9" stroke-width="1.5" stroke-dasharray="5 4"/>
+<circle cx="502" cy="72" r="17" fill="#7d4fc9"/><text x="502" y="79" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">B</text>
+<!-- C inner width, top -->
+<line x1="118" y1="14" x2="442" y2="14" stroke="#0096a6" stroke-width="3" marker-start="url(#farC)" marker-end="url(#farC)"/>
+<circle cx="280" cy="-4" r="17" fill="#0096a6"/><text x="280" y="3" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">C</text>
+</svg>
+<div class="legend">
+<span class="chip"><i style="background:var(--a)"></i>A 木軸圓盤直徑（兩邊圓盤的外徑） · Diameter piringan bobin kayu (piringan di kedua sisi)</span>
+<span class="chip"><i style="background:var(--b)"></i>B 軸心直徑（中間圓柱的外徑） · Diameter inti tengah</span>
+<span class="chip"><i style="background:var(--d)"></i>D 安全邊距（圓盤邊緣留空，紅色斜線區） · Margin aman dari tepi piringan (area arsir merah)</span>
+<span class="chip"><i style="background:var(--c)"></i>C 兩圓盤內側距離 · Jarak dalam antara dua piringan</span>
+</div>
+<p class="note"><b style="color:var(--a)">A</b> 量木軸兩邊圓盤的外徑（圓盤最大直徑）；<b style="color:var(--b)">B</b> 量中間軸心圓柱的外徑；<b style="color:var(--c)">C</b> 量兩邊圓盤<b>內側面</b>之間的距離（上圖青色箭頭，就是線可以放的寬度）。<b style="color:var(--d)">D</b> 是圓盤邊緣到線最外層的留空距離（圖中紅色斜線區），不要裝滿到邊。單位 mm，可用捲尺量 cm 後 ×10。<br>Ukur <b>A</b> diameter piringan bobin kayu (piringan di kedua sisi), <b>B</b> diameter inti tengah, <b>C</b> jarak dalam antara dua piringan. <b>D</b> margin aman dari tepi piringan (area arsir merah), jangan isi sampai tepi. Satuan mm (jika ukur cm, kalikan 10).</p>
+<div class="row"><div><label>A 木軸圓盤直徑（兩邊圓盤的外徑）<span>Diameter piringan bobin kayu, piringan di kedua sisi (mm)</span></label><input class="mA" id="fbFlange" type="number" inputmode="decimal" value="800"></div>
+<div><label>B 軸心直徑（中間圓柱的外徑）<span>Diameter inti tengah (mm)</span></label><input class="mB" id="fbBarrel" type="number" inputmode="decimal" value="300"></div></div>
+<label>C 兩圓盤內側距離（線可以放的寬度）<span>Jarak dalam antara dua piringan (mm)</span></label><input class="mC" id="fbWidth" type="number" inputmode="decimal" value="500">
+<label>D 安全邊距（圓盤邊緣留空，不要裝滿到邊）<span>D Margin aman dari tepi piringan (mm)</span></label><input class="mD" id="fbMargin" type="number" inputmode="decimal" value="30"></div>
+
+<div class="card orange" style="grid-column:1/-1"><h2><span class="dot" style="background:var(--orange)"></span>3. 扁線計算結果 <span class="id">Hasil Perhitungan Kawat Pipih</span></h2>
+<div class="result-flex">
+<div class="ringwrap">
+<svg viewBox="0 0 190 190"><circle class="ring-bg" cx="95" cy="95" r="78"/><circle class="ring-fg" id="frRing" cx="95" cy="95" r="78" stroke-dasharray="490.1" stroke-dashoffset="490.1"/></svg>
+<div class="ring-center"><b id="frPct">62.2%</b><small>裝滿比例<br>Tingkat pengisian bobin</small></div>
+</div>
+<div class="kpis">
+<div class="kpi"><small>包紙完成尺寸 · Ukuran akhir setelah dibungkus kertas</small><b id="frSize">2.60 × 9.50 mm</b></div>
+<div class="kpi"><small>長度 · Panjang kawat</small><b id="frLen">3,847 m</b></div>
+<div class="kpi"><small>總重量 · Berat total kawat</small><b id="frWt">450.0 kg</b></div>
+<div class="kpi"><small>佔用空間體積 · Volume ruang yang terpakai（1 立方米 m³ = 1000 公升 L）</small><b id="frVol">95.0 公升 (L) = 0.095 立方米 (m³)</b></div>
+<div class="kpi"><small>木軸可用空間體積 · Volume ruang bobin（1 立方米 m³ = 1000 公升 L）</small><b id="frCap">179.7 <span class=unit>公升 (L) = 0.180 立方米 (m³)</span></b></div>
+<div class="kpi"><small>最多可裝 · Maksimum yang dapat dimuat</small><b id="frMax">6,184 <span class=unit>m / 723 kg</span></b></div>
+</div></div>
+<div class="bar"><div class="fill" id="frBar"></div></div>
+<div class="verdict" id="frVerdict">✅ 裝得下 62.2% — Muat</div></div>
+</div>
+<div class="card purple"><h2><span class="dot" style="background:#7d4fc9"></span>4. 反推：這個軸最多裝多少 <span class="id">Hitung Balik: Bobin Ini Muat Berapa Banyak</span></h2>
+<p class="note">給木軸 A/B/C/D ＋ 扁線規格，反推最多米數與公斤數；再輸入目標，判斷裝不裝得下、需要多大圓盤。<br>Dari ukuran bobin A/B/C/D + spesifikasi kawat pipih, hitung maksimum meter &amp; kg, lalu cek target muat atau tidak.</p>
+<div class="kpis" style="margin-top:14px">
+<div class="kpi"><small>這個軸最多裝（米）· Maksimum panjang yang muat</small><b id="frevMaxM">6,184 <span class=unit>m</span></b></div>
+<div class="kpi"><small>這個軸最多裝（公斤）· Maksimum berat yang muat</small><b id="frevMaxKg">723 <span class=unit>kg</span></b></div>
+</div>
+<label>目標輸入方式<span>Pilih target: kilogram atau meter</span></label>
+<div class="seg"><button id="frevBtnKg" class="on" onclick="setFRevMode('kg')">目標公斤 · Target kg</button><button id="frevBtnM" onclick="setFRevMode('m')">目標米數 · Target meter</button></div>
+<label id="frevTargetLabel">目標重量<span>Berat target (kg)</span></label><input id="frevTarget" type="number" inputmode="decimal" step="1" value="450">
+<div class="kpis" style="margin-top:14px">
+<div class="kpi"><small>目標裝滿比例 · Tingkat pengisian target</small><b id="frevPct">62.2%</b></div>
+<div class="kpi"><small>目標需要空間體積 · Volume ruang yang dibutuhkan target（1 立方米 m³ = 1000 公升 L）</small><b id="frevNeedVol">111.8 <span class=unit>公升 (L) = 0.112 立方米 (m³)</span></b></div>
+<div class="kpi"><small>至少需要圓盤直徑 A · Diameter piringan minimum yang dibutuhkan</small><b id="frevMinA">672 <span class=unit>mm</span></b></div>
+<div class="kpi"><small>換算目標 · Target dalam satuan lain</small><b id="frevEquiv">3,847 m</b></div>
+</div>
+<div class="verdict" id="frevVerdict">✅ 裝得下 62.2% — Muat</div>
+<p class="note">最小圓盤直徑已含 D 安全邊距；若現有 A 小於此值，請換更大的軸或分軸裝。<br>Diameter piringan minimum sudah termasuk margin aman D; jika A lebih kecil, pakai bobin lebih besar atau bagi ke beberapa bobin.</p></div></section>
+
+
+<section id="adminBox" class="card" style="display:none;border:2px solid #7d4fc9;margin-top:18px">
+<h2>🔐 管理員設定 <span class="id">Pengaturan Admin</span></h2>
+<p class="note">此區塊僅管理員登入後可見，一般員工不會看到。<br>Bagian ini hanya terlihat setelah login sebagai admin.</p>
+<label>修改一般員工登入密碼<span>Ubah password login karyawan</span></label>
+<input type="text" id="newEmployeePass" placeholder="輸入新密碼 · Password baru">
+<button id="updateEmployeePassBtn" style="width:100%;height:54px;border:0;border-radius:14px;background:#7d4fc9;color:#fff;font:inherit;font-weight:700;margin:10px 0">更新員工密碼 · Perbarui Password Karyawan</button>
+<p id="passUpdateMsg" style="display:none;color:#248a3d;font-weight:700">✅ 員工密碼已更新（此裝置）· Password karyawan diperbarui (perangkat ini)</p>
+<div class="row">
+<div><label>絞線排線填充係數<span>Faktor pengisian kawat pilin</span></label><input id="coefPackS" type="number" step="0.01"></div>
+<div><label>扁線排線填充係數<span>Faktor pengisian kawat pipih</span></label><input id="coefPackF" type="number" step="0.01"></div>
+</div>
+<div class="row">
+<div><label>銅密度<span>Massa jenis tembaga (g/cm³)</span></label><input id="coefCuDensity" type="number" step="0.01"></div>
+<div><label>扁線銅係數 Cu<span>Konstanta Cu kawat pipih</span></label><input id="coefConstCu" type="number" step="0.0001"></div>
+</div>
+<label>扁線鋁係數 Al<span>Konstanta Al kawat pipih</span></label>
+<input id="coefConstAl" type="number" step="0.000001">
+<button id="saveCoefBtn" style="width:100%;height:54px;border:0;border-radius:14px;background:#0071e3;color:#fff;font:inherit;font-weight:700;margin-top:12px">儲存係數 · Simpan Konstanta</button>
+<p id="coefMsg" style="display:none;color:#248a3d;font-weight:700">✅ 係數已儲存並重新計算 · Konstanta disimpan</p>
+</section>
+<footer class="note">估計工具，不取代實測與秤重。排線間隙以填充係數估計；絞線圓線在軸上不會 100% 密實。<br>Alat estimasi, bukan pengganti pengukuran &amp; penimbangan.</footer>
+</main></div><script>
+window.COEF={packS:0.78,packF:0.85,cuDensity:8.9,constCu:0.0086,constAl:0.002622};try{Object.assign(window.COEF,JSON.parse(localStorage.getItem('tcmw_coef')||'{}'));}catch(e){}
+const PRESETS=[[35,7.6],[50,9.2],[60,10.9],[70,10.9],[95,14.0],[120,14.2],[177,19.8],[253,23.6],[315,26.5]];
+const $=id=>document.getElementById(id), num=id=>parseFloat($(id).value)||0, fmt=(n,d=1)=>isFinite(n)?n.toLocaleString('zh-Hant',{maximumFractionDigits:d,minimumFractionDigits:d}):'–';
+// sSize options hardcoded in HTML for preview without JS
+function preset(){let v=$('sSize').value;let p=PRESETS.find(x=>x[0]==v);if(p){$('sArea').value=p[0];$('sBare').value=p[1];}calc();}
+function paperChange(){$('sEff').value=$('sPaper').value=='tup'?'0.520':'0.518';calc();}
+function showTab(t){$('panelS').classList.toggle('hidden',t!='s');$('panelF').classList.toggle('hidden',t!='f');$('tabS').classList.toggle('on',t=='s');$('tabF').classList.toggle('on',t=='f');calc();}
+let revMode='kg',frevMode='kg';function setFRevMode(m){frevMode=m;$('frevBtnKg').classList.toggle('on',m=='kg');$('frevBtnM').classList.toggle('on',m=='m');$('frevTargetLabel').innerHTML=m=='kg'?'目標重量<span>Berat target (kg)</span>':'目標長度<span>Panjang target (m)</span>';calc();}function setRevMode(m){revMode=m;$('revBtnKg').classList.toggle('on',m=='kg');$('revBtnM').classList.toggle('on',m=='m');$('revTargetLabel').innerHTML=m=='kg'?'目標重量<span>Berat target (kg)</span>':'目標長度<span>Panjang target (m)</span>';calc();}
+function volFmt(v){return fmt(v)+' <span class=unit>公升 (L) = '+fmt(v/1000,3)+' 立方米 (m³)</span>';}
+function bobbinVol(){let D=num('bFlange')-2*num('bMargin'),B=num('bBarrel'),W=num('bWidth');return Math.max(0,Math.PI/4*(D*D-B*B)*W/1e6);} // liters
+function verdict(pct,el){let v=$(el);v.className='verdict'+(pct>100?' over':pct>85?' warn':'');
+ v.textContent=pct>100?`❌ 裝不下，超過 ${fmt(pct-100)}% — Tidak muat, lebih ${fmt(pct-100)}%`:pct>85?`⚠️ 裝得下但很滿 ${fmt(pct)}% — Muat tetapi sangat penuh`:`✅ 裝得下 ${fmt(pct)}% — Muat`;}
+function ring(pct,ringId,barId){let c=490.1,p=Math.min(Math.max(pct,0),100);let r=$(ringId);r.style.strokeDashoffset=c*(1-p/100);
+ let col=pct>100?'var(--red)':pct>85?'#e8890c':'var(--green)';r.style.stroke=col;
+ let b=$(barId);b.style.width=p+'%';b.style.background=col;}
+function calc(){
+ let area=num('sArea'),bare=num('sBare'),sheets=num('sSheets'),eff=num('sEff'),len=num('sLen');
+ let od=bare+2*sheets*eff;
+ // paper kg/m auto estimate if user hasn't diverged much: calibrated approx from Excel medians
+ let cuKgM=area*window.COEF.cuDensity/1000, paperKgM=num('sPaperKg'), wt=(cuKgM+paperKgM)*len;
+ let wireVol=Math.PI/4*od*od*len*1000/1e6; // liters, solid cylinder
+ let PACK=window.COEF.packS; // round-wire winding packing factor assumption
+ let needVol=wireVol/PACK, cap=bobbinVol(), pct=cap?needVol/cap*100:0;
+ let maxLen=od?cap*PACK/(Math.PI/4*od*od*1000/1e6):0, maxWt=maxLen*(cuKgM+paperKgM);
+ $('rOD').innerHTML=fmt(od,2)+' <span class=unit>mm</span>';$('rWt').innerHTML=fmt(wt)+' <span class=unit>kg</span>';
+ $('rCap').innerHTML=volFmt(cap);$('rMax').innerHTML=fmt(maxLen,0)+' <span class=unit>m / '+fmt(maxWt,0)+' kg</span>';
+ $('rPct').textContent=fmt(pct)+'%';ring(pct,'rRing','rBar');
+ verdict(pct,'rVerdict');
+ $('rDetail').innerHTML=`銅 Tembaga ${fmt(cuKgM,3)} kg/m ＋ 紙 Kertas ${fmt(paperKgM,3)} kg/m；線體積 Volume kawat ${fmt(wireVol)} 公升 (L) = ${fmt(wireVol/1000,3)} 立方米 (m³) ÷ 排線填充係數 Faktor pengisian ${PACK} ＝ 需要 Butuh ${fmt(needVol)} 公升 (L) = ${fmt(needVol/1000,3)} 立方米 (m³)（1 立方米 m³ = 1000 公升 L）。<br>約 80% 最安全，&gt;85% 很滿，&gt;100% 裝不下。 / Sekitar 80% paling aman, &gt;85% sangat penuh, &gt;100% tidak muat.`;
+ // reverse mode
+ let kgM=cuKgM+paperKgM, tgt=num('revTarget');
+ let tgtLen=revMode=='kg'?(kgM?tgt/kgM:0):tgt, tgtKg=tgtLen*kgM;
+ let tgtNeed=od?Math.PI/4*od*od*tgtLen*1000/1e6/PACK:0, tgtPct=cap?tgtNeed/cap*100:0;
+ let W=num('bWidth'),B=num('bBarrel');
+ let minA=(W&&tgtNeed)?Math.sqrt(B*B+4*tgtNeed*1e6/(Math.PI*W))+2*num('bMargin'):0;
+ $('revMaxM').innerHTML=fmt(maxLen,0)+' <span class=unit>m</span>';$('revMaxKg').innerHTML=fmt(maxWt,0)+' <span class=unit>kg</span>';
+ $('revPct').textContent=fmt(tgtPct)+'%';$('revNeedVol').innerHTML=volFmt(tgtNeed);
+ $('revMinA').innerHTML=fmt(minA,0)+' <span class=unit>mm</span>';
+ $('revEquiv').textContent=revMode=='kg'?fmt(tgtLen,0)+' m':fmt(tgtKg,0)+' kg';
+ verdict(tgtPct,'revVerdict');
+ // flat, original logic
+ let k=parseFloat($('fMat').value)==0.0086?window.COEF.constCu:window.COEF.constAl,ft=num('fT'),fl=num('fL'),add=2*num('fPaper'),fwt=num('fWt');
+ let fD=num('fbFlange')-2*num('fbMargin'),fB=num('fbBarrel'),fW=num('fbWidth');
+ let fcap=Math.max(0,Math.PI/4*(fD*fD-fB*fB)*fW/1e6);
+ let flen=(ft&&fl&&k)?fwt/(ft*fl*k):0, fvol=(ft+add)*(fl+add)*flen*1000/1e6, fpct=fcap?fvol/window.COEF.packF/fcap*100:0;
+ let fArea=(ft+add)*(fl+add), fKgM=ft*fl*k;
+ let fMaxLen=fArea?fcap*window.COEF.packF/(fArea*1000/1e6):0, fMaxWt=fMaxLen*fKgM;
+ $('frSize').textContent=fmt(ft+add,2)+' × '+fmt(fl+add,2)+' mm';$('frLen').textContent=fmt(flen,0)+' m';
+ $('frWt').textContent=fmt(fwt)+' kg';
+ $('frVol').innerHTML=volFmt(fvol);$('frPct').textContent=fmt(fpct)+'%';ring(fpct,'frRing','frBar');verdict(fpct,'frVerdict');
+ $('frCap').innerHTML=volFmt(fcap);$('frMax').innerHTML=fmt(fMaxLen,0)+' <span class=unit>m / '+fmt(fMaxWt,0)+' kg</span>';
+ let ftgt=num('frevTarget'), ftgtLen=frevMode=='kg'?(fKgM?ftgt/fKgM:0):ftgt, ftgtKg=ftgtLen*fKgM;
+ let ftgtNeed=fArea*ftgtLen*1000/1e6/window.COEF.packF, ftgtPct=fcap?ftgtNeed/fcap*100:0;
+ let fMinA=(fW&&ftgtNeed)?Math.sqrt(fB*fB+4*ftgtNeed*1e6/(Math.PI*fW))+2*num('fbMargin'):0;
+ $('frevMaxM').innerHTML=fmt(fMaxLen,0)+' <span class=unit>m</span>';$('frevMaxKg').innerHTML=fmt(fMaxWt,0)+' <span class=unit>kg</span>';
+ $('frevPct').textContent=fmt(ftgtPct)+'%';$('frevNeedVol').innerHTML=volFmt(ftgtNeed);
+ $('frevMinA').innerHTML=fmt(fMinA,0)+' <span class=unit>mm</span>';
+ $('frevEquiv').textContent=frevMode=='kg'?fmt(ftgtLen,0)+' m':fmt(ftgtKg,0)+' kg';
+ verdict(ftgtPct,'frevVerdict');
+}
+document.querySelectorAll('input,select').forEach(e=>{e.disabled=false;e.readOnly=false;e.removeAttribute('disabled');e.removeAttribute('readonly');e.addEventListener('input',calc);e.addEventListener('change',calc);e.addEventListener('keyup',calc);});
+document.querySelectorAll('label').forEach(l=>{let n=l.nextElementSibling;if(n&&(n.tagName=='INPUT'||n.tagName=='SELECT')&&n.id)l.htmlFor=n.id;});function initCalc(){try{calc();}catch(e){console.error(e);}}initCalc();document.addEventListener('DOMContentLoaded',initCalc);window.addEventListener('load',initCalc);
+</script></div>
+<script>
+// 原始碼只存加鹽雜湊值，不存密碼明碼
+const PW=(function(){
+  const K=[],H0=[];
+  (function(){ let n=2; const f=x=>((x-Math.floor(x))*4294967296)|0;
+    while(K.length<64){ let p=true; for(let i=2;i*i<=n;i++) if(n%i===0){p=false;break;}
+      if(p){ if(H0.length<8)H0.push(f(Math.pow(n,1/2))); K.push(f(Math.pow(n,1/3))); } n++; } })();
+  function sha(str){
+    const b=Array.from(new TextEncoder().encode(str)), bits=b.length*8, h=H0.slice(), w=new Int32Array(64);
+    b.push(128); while(b.length%64!==56)b.push(0);
+    b.push(0,0,0,0,(bits>>>24)&255,(bits>>>16)&255,(bits>>>8)&255,bits&255);
+    const R=(x,n)=>(x>>>n)|(x<<(32-n));
+    for(let o=0;o<b.length;o+=64){
+      for(let i=0;i<16;i++)w[i]=(b[o+i*4]<<24)|(b[o+i*4+1]<<16)|(b[o+i*4+2]<<8)|b[o+i*4+3];
+      for(let i=16;i<64;i++){const x=w[i-15],y=w[i-2];w[i]=(w[i-16]+(R(x,7)^R(x,18)^(x>>>3))+w[i-7]+(R(y,17)^R(y,19)^(y>>>10)))|0;}
+      let [A,B,C,D,E,F,G,I]=h;
+      for(let i=0;i<64;i++){
+        const t=(I+(R(E,6)^R(E,11)^R(E,25))+((E&F)^(~E&G))+K[i]+w[i])|0, u=((R(A,2)^R(A,13)^R(A,22))+((A&B)^(A&C)^(B&C)))|0;
+        I=G;G=F;F=E;E=(D+t)|0;D=C;C=B;B=A;A=(t+u)|0; }
+      [A,B,C,D,E,F,G,I].forEach((v,i)=>{h[i]=(h[i]+v)|0;});
+    }
+    return h.map(v=>(v>>>0).toString(16).padStart(8,"0")).join("");
+  }
+  function stretch(salt,pw){ let h=sha(salt+pw); for(let i=0;i<20000;i++)h=sha(salt+h); return h; }
+
+  return{
+    ok(p,x){const q=x.split("$");return stretch(q[1],p)===q[2];},
+    make(p){const b=new Uint8Array(12);crypto.getRandomValues(b);const a=Array.from(b,v=>v.toString(16).padStart(2,"0")).join("");return"h1$"+a+"$"+stretch(a,p);}
+  };
+})();
+const ADMIN_HASH="h1$b7bf5dab80f887af3653cae7$2fc35833da3b98f83d9c8a110aa03994d718293399d000ea45dacd4b633cf636";
+let EMPLOYEE_HASH="h1$5bf2055a00718f67490b2fa8$2a585fc2a1110ce60b8c5982985264af51c8e00a5e336de3d3d4dd6158222b44";
+try{const _sp=localStorage.getItem('tcmw_emp_pass');if(_sp){if(/^h1\$[0-9a-f]+\$[0-9a-f]{64}$/.test(_sp))EMPLOYEE_HASH=_sp;else{EMPLOYEE_HASH=PW.make(_sp);localStorage.setItem('tcmw_emp_pass',EMPLOYEE_HASH);}}}catch(e){}
+function doLogin(){
+  const pass=document.getElementById('loginPass').value;
+  const err=document.getElementById('loginError');
+  let role=null;
+  if(PW.ok(pass,ADMIN_HASH)) role='管理員 Admin';
+  else if(PW.ok(pass,EMPLOYEE_HASH)) role='員工 Karyawan';
+  else {err.style.display='block';return;}
+  err.style.display='none';
+  document.getElementById('loginGate').style.display='none';
+  document.getElementById('appRoot').style.display='block';
+  document.getElementById('roleLabel').textContent=role;
+  document.getElementById('adminBox').style.display=role.startsWith('管理員')?'block':'none';
+  if(role.startsWith('管理員'))fillCoef();
+}
+document.getElementById('loginBtn').addEventListener('click',doLogin);
+document.getElementById('loginPass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+document.getElementById('logoutBtn').addEventListener('click',()=>{
+  document.getElementById('loginPass').value='';
+  document.getElementById('appRoot').style.display='none';
+  document.getElementById('adminBox').style.display='none';
+  document.getElementById('loginGate').style.display='flex';
+});
+
+function fillCoef(){
+  document.getElementById('coefPackS').value=window.COEF.packS;
+  document.getElementById('coefPackF').value=window.COEF.packF;
+  document.getElementById('coefCuDensity').value=window.COEF.cuDensity;
+  document.getElementById('coefConstCu').value=window.COEF.constCu;
+  document.getElementById('coefConstAl').value=window.COEF.constAl;
+}
+document.getElementById('updateEmployeePassBtn').addEventListener('click',()=>{
+  const np=document.getElementById('newEmployeePass').value.trim();
+  if(np.length<4){alert('密碼至少 4 個字 · Password minimal 4 karakter');return;}
+  EMPLOYEE_HASH=PW.make(np);
+  try{localStorage.setItem('tcmw_emp_pass',EMPLOYEE_HASH);}catch(e){}
+  document.getElementById('passUpdateMsg').style.display='block';
+  document.getElementById('newEmployeePass').value='';
+});
+document.getElementById('saveCoefBtn').addEventListener('click',()=>{
+  window.COEF.packS=parseFloat(document.getElementById('coefPackS').value)||0.78;
+  window.COEF.packF=parseFloat(document.getElementById('coefPackF').value)||0.85;
+  window.COEF.cuDensity=parseFloat(document.getElementById('coefCuDensity').value)||8.9;
+  window.COEF.constCu=parseFloat(document.getElementById('coefConstCu').value)||0.0086;
+  window.COEF.constAl=parseFloat(document.getElementById('coefConstAl').value)||0.002622;
+  try{localStorage.setItem('tcmw_coef',JSON.stringify(window.COEF));}catch(e){}
+  document.getElementById('coefMsg').style.display='block';
+  if(typeof calc==='function')calc();
+});
+</script>
+</body></html>
